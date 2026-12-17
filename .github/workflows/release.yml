@@ -47,8 +47,11 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "${{ github.ref_name }}" release\*.zip release\SHA256SUMS.txt --generate-notes --title "VNN Browser ${{ github.ref_name }}"
+          $tag = $env:RELEASE_TAG
+          $assets = @(Get-ChildItem -LiteralPath release -File | ForEach-Object { $_.FullName })
+          gh release create $tag @assets --generate-notes --title "VNN Browser $tag"
 
       # Este workflow não assina o executável. Para distribuição pública ampla,
       # configure code signing e notarização antes de promover a release.
