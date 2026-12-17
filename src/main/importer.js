@@ -266,7 +266,6 @@ function resolveChromiumRoot(spec, platform, env, homeDir) {
 
 function makeChromiumSources(spec, platform, env, homeDir, fsImpl) {
   const root = resolveChromiumRoot(spec, platform, env, homeDir);
-  if (!safeExists(fsImpl, root)) return [];
   const infoCache = readJsonSafe(fsImpl, path.join(root, 'Local State'))?.profile?.info_cache;
   const candidateDirs = [];
 
@@ -275,7 +274,7 @@ function makeChromiumSources(spec, platform, env, homeDir, fsImpl) {
   } else {
     const rootHasData = safeExists(fsImpl, path.join(root, 'Bookmarks')) || safeExists(fsImpl, path.join(root, 'History'));
     if (rootHasData) candidateDirs.push({ dir: root, name: infoCache?.['']?.name || 'Padrão' });
-    for (const entry of safeReaddir(fsImpl, root)) {
+    for (const entry of safeReaddir(fsImpl, root ?? '.')) {
       if (!entry.isDirectory()) continue;
       if (spec.directProfile && !['Default', 'Profile 1'].includes(entry.name)) continue;
       const dir = path.join(root, entry.name);
