@@ -129,8 +129,14 @@ O teste de ponta a ponta do próprio VNN está em [`scripts/e2e.mjs`](../../scri
 e deve ser executado em uma sessão desktop normal com `npm run smoke`. Nesta
 máquina de análise, o sandbox do host também encerrou processos Electron antes
 de `app.whenReady()`; por isso a validação local automatizada usa testes
-unitários e de DOM (jsdom), e o smoke real fica documentado como verificação
-pendente nesse ambiente.
+unitários, de DOM (jsdom) e do processo principal com Electron simulado.
+
+Posteriormente, o GitHub Actions executou o smoke em Electron real no runner
+`ubuntu-latest` com Xvfb e ele passou: página inicial `vnn://`, nova aba,
+omnibox, artigo HTTP local, favorito, pilha via diálogo, painel, paleta,
+configurações internas, tema, divisão de tela e persistência. As correções
+feitas até o smoke passar foram somente no harness de teste e em documentação;
+o código de produção é idêntico ao empacotado na tag `v0.1.0`.
 
 ## Reprodução
 

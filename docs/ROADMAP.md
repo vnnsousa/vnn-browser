@@ -14,6 +14,7 @@ data. Contribuições são bem-vindas; veja [`CONTRIBUTING.md`](../CONTRIBUTING.
 - [x] Persistência local atômica, higienização e recuperação de JSON
 - [x] Build Windows via `@electron/packager`
 - [x] Testes de estado, navegação, persistência e interface (jsdom)
+- [x] Smoke Electron real no CI Linux com Xvfb
 - [x] Análise estática do Vivaldi com REA e créditos documentados
 
 ## 0.2 — organização e produtividade

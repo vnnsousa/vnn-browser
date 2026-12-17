@@ -34,8 +34,10 @@ Primeiro alpha público, código próprio sob GPL-3.0-or-later.
 - Não é um clone completo do Vivaldi e não inclui mail, calendário, feeds,
   sincronização, gestos de mouse, extensões ou temas da comunidade.
 - Sem assinatura de código, auto-update ou instalador nesta versão.
-- O smoke Electron não pôde ser executado no host de análise restrito; a
-  validação local foi feita por lint, 31 testes unitários/DOM/processo principal e verificação do
-  pacote Windows.
+- No host de análise restrito, o smoke Electron não pôde ser aberto localmente;
+  a validação local foi feita por lint, 31 testes unitários/DOM/processo
+  principal e verificação do pacote Windows. O smoke em Electron real foi
+  executado no CI Linux com Xvfb e passou, assim como lint/testes em Ubuntu e
+  Windows e o empacotamento Windows.
 
 [0.1.0]: https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0

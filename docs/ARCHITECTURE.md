@@ -210,7 +210,8 @@ são bloqueadas; `mailto:` e `tel:` são entregues ao sistema operacional.
 | Ponta a ponta | [`scripts/e2e.mjs`](../scripts/e2e.mjs) | Electron real: views, página interna, IPC, persistência, divisão e captura opcional |
 
 Os testes unitários e de DOM rodam com `npm test` sem abrir janela. O smoke
-Electron exige uma sessão gráfica e é executado por `npm run smoke`.
+Electron exige uma sessão gráfica, é executado localmente por `npm run smoke` e
+também roda no job `smoke-linux` do CI em Ubuntu com Xvfb.
 
 ## Decisões e trade-offs
 

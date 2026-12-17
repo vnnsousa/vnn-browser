@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-ff626c?style=for-the-badge" alt="Versão 0.1.0"></a>
   <a href="https://github.com/vnnsousa/vnn-browser"><img src="https://img.shields.io/badge/GitHub-vnnsousa%2Fvnn--browser-181717?style=for-the-badge&logo=github" alt="GitHub: vnnsousa/vnn-browser"></a>
+  <a href="https://github.com/vnnsousa/vnn-browser/actions/workflows/ci.yml"><img src="https://github.com/vnnsousa/vnn-browser/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-52d3a2?style=for-the-badge" alt="Licença GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/status-alpha-ffb648?style=for-the-badge" alt="Status alpha">
   <img src="https://img.shields.io/badge/Electron-45-6da9ff?style=for-the-badge" alt="Electron 45">
@@ -138,9 +139,9 @@ $env:VNN_E2E_SCREENSHOT = "$PWD\docs\screenshots\browser.png"
 npm run smoke
 ```
 
-O smoke precisa de uma área de trabalho interativa. Ambientes de CI devem
-executá-lo com display virtual (por exemplo, `xvfb-run`) e as permissões de
-sandbox adequadas ao runner.
+O smoke precisa de uma área de trabalho interativa. O workflow de CI já o
+executa em `ubuntu-latest` com `xvfb-run`, ao lado de lint/testes em Ubuntu e
+Windows e do empacotamento Windows.
 
 ## 📦 Build distribuível
 
