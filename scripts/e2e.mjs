@@ -22,6 +22,11 @@ const screenshotOut = process.env.VNN_E2E_SCREENSHOT || '';
 const checks = [];
 let server;
 
+// O protocolo vnn:// precisa ser registrado como privilegiado ANTES de o app
+// ficar pronto. O aplicativo real faz isso ao carregar main.js como entrypoint;
+// este harness precisa importar main.js antes de aguardar app.whenReady().
+await import('../src/main/main.js');
+
 function assert(condition, message) {
   if (!condition) throw new Error(message);
   checks.push(message);
@@ -90,7 +95,6 @@ async function captureWindow(window, outputPath) {
 
 async function run() {
   await app.whenReady();
-  await import('../src/main/main.js');
   const window = await waitFor(() => BrowserWindow.getAllWindows()[0], 'janela principal criada');
   const ui = window.webContents;
   await waitFor(async () => {
