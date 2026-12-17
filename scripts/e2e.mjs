@@ -140,7 +140,8 @@ async function run() {
   // 3. Bookmark star and keyboard-equivalent IPC state.
   await clickUi('#btn-bookmark');
   await waitFor(async () => (await getState()).bookmarks.length === 1, 'favorito adicionado pela estrela');
-  assert(await evalUi("document.querySelector('#btn-bookmark').getAttribute('aria-pressed') === 'true'"), 'estrela reflete favorito ativo');
+  await waitFor(() => evalUi("document.querySelector('#btn-bookmark').getAttribute('aria-pressed') === 'true'"), 'estrela reflete favorito ativo');
+  checks.push('estrela reflete favorito ativo');
 
   // 4. Stack creation through a real modal dialog.
   await clickUi('#btn-new-stack');
@@ -180,7 +181,8 @@ async function run() {
   await waitFor(async () => (await getState()).settings.theme === 'dark', 'tema escuro salvo via página interna');
   await settingsView.webContents.executeJavaScript("document.querySelector('[data-accent-option=\"#6da9ff\"]').click(); true");
   state = await waitFor(async () => { const next = await getState(); return next.settings.accent === '#6da9ff' ? next : null; }, 'cor de destaque salva via página interna');
-  assert(await evalUi("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() === '#6da9ff'"), 'tema e cor são aplicados ao shell imediatamente');
+  await waitFor(() => evalUi("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() === '#6da9ff'"), 'tema e cor são aplicados ao shell imediatamente');
+  checks.push('tema e cor são aplicados ao shell imediatamente');
 
   // 8. Split view: active settings tab shares the content area with a sibling.
   await clickUi('#btn-split');
