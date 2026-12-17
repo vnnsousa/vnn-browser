@@ -676,6 +676,74 @@ export class BrowserState {
     return this.data.bookmarks.length !== before;
   }
 
+  /**
+   * Importa favoritos e histórico já normalizados de outros navegadores,
+   * ignorando URLs não web, duplicatas e entradas sem data válida.
+   */
+  importData({ bookmarks = [], history = [] } = {}) {
+    const result = {
+      bookmarksAdded: 0,
+      bookmarksSkipped: 0,
+      historyAdded: 0,
+      historyUpdated: 0,
+      historySkipped: 0,
+    };
+    const knownBookmarkUrls = new Set(this.data.bookmarks.map((bookmark) => bookmark.url));
+    const incomingBookmarks = Array.isArray(bookmarks) ? bookmarks.slice(0, 5000) : [];
+    for (const raw of incomingBookmarks) {
+      const normalized = normalizeNavigableUrl(raw?.url);
+      if (!normalized || !isWebUrl(normalized) || knownBookmarkUrls.has(normalized)) {
+        result.bookmarksSkipped += 1;
+        continue;
+      }
+      const addedAt = typeof raw?.addedAt === 'string' && Number.isFinite(Date.parse(raw.addedAt))
+        ? new Date(raw.addedAt).toISOString()
+        : nowIso();
+      this.data.bookmarks.push({
+        id: makeId('bm'),
+        title: cleanText(raw?.title, MAX_TITLE, titleForUrl(normalized)),
+        url: normalized,
+        addedAt,
+      });
+      knownBookmarkUrls.add(normalized);
+      result.bookmarksAdded += 1;
+    }
+    if (this.data.bookmarks.length > 2000) this.data.bookmarks.length = 2000;
+
+    const mergedHistory = new Map(this.data.history.map((entry) => [entry.url, { ...entry }]));
+    const incomingHistory = Array.isArray(history) ? history.slice(0, 5000) : [];
+    for (const raw of incomingHistory) {
+      const normalized = normalizeNavigableUrl(raw?.url);
+      if (!normalized || !isWebUrl(normalized)) {
+        result.historySkipped += 1;
+        continue;
+      }
+      const visitedAt = typeof raw?.visitedAt === 'string' && Number.isFinite(Date.parse(raw.visitedAt))
+        ? new Date(raw.visitedAt).toISOString()
+        : nowIso();
+      const existing = mergedHistory.get(normalized);
+      if (!existing) {
+        mergedHistory.set(normalized, {
+          id: makeId('hist'),
+          title: cleanText(raw?.title, MAX_TITLE, titleForUrl(normalized)),
+          url: normalized,
+          visitedAt,
+        });
+        result.historyAdded += 1;
+      } else if (Date.parse(visitedAt) > Date.parse(existing.visitedAt)) {
+        existing.title = cleanText(raw?.title, MAX_TITLE, existing.title);
+        existing.visitedAt = visitedAt;
+        result.historyUpdated += 1;
+      } else {
+        result.historySkipped += 1;
+      }
+    }
+    this.data.history = [...mergedHistory.values()]
+      .sort((a, b) => Date.parse(b.visitedAt) - Date.parse(a.visitedAt))
+      .slice(0, MAX_HISTORY);
+    return result;
+  }
+
   recordVisit({ url, title = '' }) {
     const normalized = normalizeNavigableUrl(url);
     if (!normalized || !isWebUrl(normalized)) return null;

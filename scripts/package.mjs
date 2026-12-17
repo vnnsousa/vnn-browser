@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { packager } from '@electron/packager';
+import packager from '@electron/packager';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -27,7 +27,7 @@ const iconFor = {
 const icon = iconFor[platform];
 const IGNORED_TOP_LEVEL = new Set([
   '.git', '.github', '.rea-evidence', '.rea-tools', '.npm-cache', '.electron-test',
-  'dist', 'release', 'tests', 'scripts', 'docs', 'node_modules', 'packaging',
+  'dist', 'release', 'tests', 'scripts', 'docs',
 ]);
 
 const options = {
@@ -47,8 +47,8 @@ const options = {
     const normalized = filePath.replaceAll('\\', '/').replace(/^\/+/, '');
     if (!normalized) return false;
     const top = normalized.split('/')[0];
-    if (IGNORED_TOP_LEVEL.has(top) || normalized === 'package-lock.json') return true;
-    if (/^(readme|contributing|code_of_conduct|security|changelog)/i.test(normalized)) return true;
+    if (IGNORED_TOP_LEVEL.has(top)) return true;
+    if (/^readme|^contributing|^code_of_conduct|^security|^changelog/i.test(normalized)) return true;
     if (/^(license|notice|third_party_notices)(\.|$)/i.test(normalized)) return false;
     return /\.(md|py|ya?ml|lock)$/i.test(normalized) && !normalized.startsWith('docs/');
   },
@@ -64,22 +64,6 @@ const options = {
       }
     : {}),
 };
-
-// Allow fully offline builds from an existing Electron ZIP cache. When this
-// is absent, @electron/packager downloads and caches the matching runtime.
-const cacheRoot = path.join(ROOT, '.npm-cache', 'electron');
-if (fs.existsSync(cacheRoot)) {
-  const zipName = `electron-v${pkg.devDependencies.electron}-${platform}-${arch}.zip`;
-  for (const entry of fs.readdirSync(cacheRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const directory = path.join(cacheRoot, entry.name);
-    if (fs.existsSync(path.join(directory, zipName))) {
-      options.electronZipDir = directory;
-      break;
-    }
-  }
-}
-if (process.env.VNN_ELECTRON_ZIP_DIR) options.electronZipDir = path.resolve(process.env.VNN_ELECTRON_ZIP_DIR);
 
 try {
   const outputPaths = await packager(options);

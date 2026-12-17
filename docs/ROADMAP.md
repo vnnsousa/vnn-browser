@@ -3,7 +3,15 @@
 O roadmap é intencionalmente realista. Itens são objetivos, não promessas de
 data. Contribuições são bem-vindas; veja [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-## 0.1.0 — alpha atual
+## 0.1.1 — alpha atual
+
+- [x] Importação de favoritos e histórico de Chrome, Edge, Brave, Vivaldi,
+  Chromium, Opera e Firefox
+- [x] Importação de favoritos por HTML Netscape
+- [x] Deduplicação, resumo por origem e interface em `vnn://settings/`
+- [x] Smoke Electron real com importação de perfil sintético
+
+## 0.1.0 — primeiro alpha público
 
 - [x] Shell Electron próprio com barra de título, rail e abas verticais
 - [x] Abas em `WebContentsView` com isolamento e protocolo interno restrito
@@ -21,7 +29,7 @@ data. Contribuições são bem-vindas; veja [`CONTRIBUTING.md`](../CONTRIBUTING.
 
 - [ ] Arrastar para reordenar abas e mover abas entre pilhas/espaços
 - [ ] Busca rápida de abas na paleta com agrupamento por espaço
-- [ ] Importar/exportar favoritos em HTML; pastas e ordenação
+- [ ] Exportar favoritos em HTML; pastas e ordenação (importação já disponível)
 - [ ] Busca no histórico e filtros por site/período
 - [ ] Janela privada com sessão em memória e estado não persistido
 - [ ] Restaurar posição/tamanho da janela e sessões nomeadas

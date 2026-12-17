@@ -172,8 +172,7 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   const credential = getCredential();
   if (!credential) {
-    fail(`Nenhuma credencial do GitHub encontrada.
-
+    fail(`Nenhuma credencial do GitHub encontrada.\n
 Escolha um caminho:
   1. Tenha o GitHub CLI (https://cli.github.com/) autenticado com \`gh auth login\`; ou
   2. Crie um token com permissão para criar repositórios e enviar código e rode:
@@ -191,7 +190,6 @@ O token não é gravado no repositório. Nunca cole um token em issues, commits 
 
   if (!options.skipChecks) runChecks();
 
-  // Valida a credencial e descobre o login antes de tocar em qualquer coisa.
   const me = await github('GET', '/user');
   if (!me?.login) throw new Error('A API do GitHub não retornou o usuário autenticado.');
   const owner = options.owner || me.login;
@@ -225,19 +223,14 @@ O token não é gravado no repositório. Nunca cole um token em issues, commits 
   const branch = outputOf(branchResult);
   if (!branch) throw new Error('O repositório está em HEAD destacado. Troque para uma branch antes de publicar.');
 
-  // O cabeçalho de autorização existe só no ambiente do processo filho do Git;
-  // não é escrito em .git/config nem na configuração global.
   const basic = Buffer.from(`x-access-token:${credential.token}`, 'utf8').toString('base64');
   const pushEnv = gitEnvironment({
     GIT_CONFIG_COUNT: '1',
     GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
     GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
   });
-  // O Git for Windows usa Schannel por padrão. Em sessões restritas o OpenSSL
-  // empacotado com o Git funciona onde o Schannel falha ao obter credenciais.
-  const sslArgs = process.platform === 'win32' ? ['-c', 'http.sslBackend=openssl'] : [];
-  run('git', [...sslArgs, 'push', '-u', 'origin', `HEAD:refs/heads/${branch}`], { env: pushEnv });
-  if (options.tags) run('git', [...sslArgs, 'push', 'origin', '--tags'], { env: pushEnv });
+  run('git', ['push', '-u', 'origin', `HEAD:refs/heads/${branch}`], { env: pushEnv });
+  if (options.tags) run('git', ['push', 'origin', '--tags'], { env: pushEnv });
 
   if (created && repoInfo.default_branch && repoInfo.default_branch !== branch) {
     try {

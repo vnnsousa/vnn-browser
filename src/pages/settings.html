@@ -124,6 +124,39 @@
           </div>
           <p class="credit-note">As páginas que você visita e os sites usados para busca têm suas próprias políticas de privacidade. VNN Browser é inspirado no <a href="https://vivaldi.com/" target="_blank" rel="noreferrer">Vivaldi Browser</a>, mas é um projeto independente e sem afiliação.</p>
         </section>
+
+        <section class="setting-card import-card" id="import-card" aria-labelledby="import-title">
+          <header class="setting-card-head">
+            <span class="setting-number">04</span>
+            <div class="setting-card-head-copy">
+              <h2 id="import-title">Importar de outro navegador</h2>
+              <p>Traga favoritos e histórico de Chrome, Edge, Brave, Vivaldi, Chromium, Opera ou Firefox.</p>
+            </div>
+          </header>
+          <div class="import-actions">
+            <button type="button" class="import-button import-button-primary" id="scan-import">Procurar navegadores instalados</button>
+            <button type="button" class="import-button" id="import-html-button">Importar favoritos de arquivo HTML…</button>
+          </div>
+          <p class="import-hint">Somente favoritos e histórico são lidos, e apenas dos perfis que você escolher. Senhas, cookies, preenchimento automático e extensões não são acessados. Nada é enviado para a internet.</p>
+          <div class="import-status" id="import-status" role="status" aria-live="polite"></div>
+          <div class="import-sources-wrap" id="import-sources-wrap" hidden>
+            <div class="import-sources-head">
+              <span class="settings-label">Perfis encontrados</span>
+              <button type="button" class="import-link-button" id="import-select-all">Selecionar todos</button>
+            </div>
+            <div class="import-sources" id="import-sources"></div>
+            <fieldset class="import-fields">
+              <legend class="settings-label">O que importar</legend>
+              <label class="import-option"><input type="checkbox" id="import-bookmarks" checked> <span>Favoritos</span></label>
+              <label class="import-option"><input type="checkbox" id="import-history" checked> <span>Histórico</span></label>
+            </fieldset>
+            <div class="import-run-row">
+              <button type="button" class="import-button import-button-primary" id="run-import" disabled>Importar selecionados</button>
+              <span class="import-note">Pode repetir: duplicatas são ignoradas.</span>
+            </div>
+          </div>
+          <div class="import-results" id="import-results" hidden></div>
+        </section>
       </form>
     </main>
   </body>

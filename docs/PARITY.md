@@ -1,6 +1,6 @@
 # VNN Browser × Vivaldi: o que existe hoje
 
-O VNN Browser 0.1.0 é um **alpha funcional e independente**, inspirado no
+O VNN Browser 0.1.1 é um **alpha funcional e independente**, inspirado no
 Vivaldi. Ele não é um clone completo nem se apresenta como tal. “Totalmente
 igual ao Vivaldi” exigiria anos de engenharia e não poderia ser obtido copiando
 o binário proprietário; por isso o projeto prioriza uma base sólida, original e
@@ -16,8 +16,8 @@ extensível.
 | Tela dividida | duas abas do mesmo espaço lado a lado; entrar e sair; fechar uma encerra o grupo | strings de Split Views |
 | Navegação | omnibox, busca em 4 mecanismos, histórico de navegação, atualizar/parar, início, Nova guia interna | preferências `address_bar`, `vivaldi.features` |
 | Abas internas | `vnn://start/` com atalhos e recentes; `vnn://settings/` | decisão própria de produto |
-| Favoritos | estrela/atalho Ctrl+D, barra de favoritos, painel, editar título/URL, remover | preferências `bookmarks` |
-| Histórico | lista local, visitas recentes, remover item, limpar tudo | preferências `history` |
+| Favoritos | estrela/atalho Ctrl+D, barra de favoritos, painel, editar título/URL, remover; importação de Chrome, Edge, Brave, Vivaldi, Chromium, Opera, Firefox ou HTML | preferências `bookmarks` |
+| Histórico | lista local, visitas recentes, remover item, limpar tudo; importação de perfis Chromium e Firefox | preferências `history` |
 | Notas | criar/editar/excluir, vínculo opcional com a página atual | preferências `notes` |
 | Lista de leitura | adicionar aba atual, marcar como lido, remover | preferências `reading_list` |
 | Downloads | captura via sessão Electron, progresso, estado, concluído, mostrar na pasta | preferências `downloads` |
@@ -40,10 +40,13 @@ extensível.
   tema adaptativo pela página.
 - **Downloads:** progresso e conclusão; sem pausar/retomar, limite de
   velocidade ou verificação antivírus.
-- **Histórico:** visualização e limpeza; ainda sem busca, filtros por período
-  ou agrupamento por site.
-- **Favoritos:** lista plana; ainda sem pastas, tags, importação/exportação
-  HTML ou sincronização.
+- **Histórico:** visualização, limpeza e importação; ainda sem busca, filtros
+  por período ou agrupamento por site.
+- **Favoritos:** lista plana; já importa de outros navegadores e de HTML, mas
+  ainda sem pastas, tags, exportação ou sincronização.
+- **Importador:** inclui favoritos e histórico dos perfis locais suportados;
+  não importa senhas, cookies, autofill, extensões ou sessões, e achata pastas
+  de favoritos nesta versão.
 - **Pilhas:** um nível, com estado recolhido; sem subpilhas, renomear aba
   individual, pré-visualização ou arrastar para reordenar.
 - **Comandos:** paleta rápida; sem cadeias de comandos, atalhos customizáveis

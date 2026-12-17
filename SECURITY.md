@@ -39,6 +39,9 @@ combinado com os mantenedores.
 - a omnibox bloqueia esquemas como `javascript:` e `data:`;
 - permissões sensíveis são negadas por padrão;
 - downloads são gravados em `<Downloads>` com nome saneado e sufixo em colisões.
+- o importador só responde a IPCs internas autorizadas, lê somente favoritos e
+  histórico de perfis explicitamente selecionados, aceita apenas URLs HTTP(S)
+  e nunca grava nos bancos de origem (SQLite é lido a partir de cópia).
 
 ## Fora do modelo e limitações conhecidas
 

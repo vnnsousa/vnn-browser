@@ -209,6 +209,53 @@ test('configurações rejeitam valores inválidos e preservam padrões', () => {
   assert.equal(state.settings.searchEngine, 'brave');
 });
 
+test('importação adiciona itens novos, deduplica e mantém histórico mais recente', () => {
+  const state = new BrowserState();
+  state.addBookmark({ title: 'Existente', url: 'https://existing.example/' });
+  state.recordVisit({ url: 'https://existing.example/', title: 'Existente' });
+  const originalBookmark = state.data.bookmarks[0];
+  const originalHistory = state.data.history[0];
+  const report = state.importData({
+    bookmarks: [
+      { title: 'Existente de novo', url: 'https://existing.example/', addedAt: '2025-01-01T00:00:00.000Z' },
+      { title: 'Importado', url: 'https://imported.example/', addedAt: '2025-02-01T00:00:00.000Z' },
+      { title: 'Inválido', url: 'javascript:alert(1)' },
+      { title: 'Duplicado', url: 'https://imported.example/' },
+    ],
+    history: [
+      { title: 'Importado', url: 'https://imported.example/', visitedAt: '2025-03-01T00:00:00.000Z' },
+      { title: 'Mais novo', url: 'https://imported.example/', visitedAt: '2025-04-01T00:00:00.000Z' },
+      { title: 'Existente atualizado', url: 'https://existing.example/', visitedAt: '2099-01-01T00:00:00.000Z' },
+      { title: 'Interno', url: 'vnn://start/', visitedAt: '2025-05-01T00:00:00.000Z' },
+    ],
+  });
+  assert.equal(report.bookmarksAdded, 1);
+  assert.equal(report.bookmarksSkipped, 3);
+  assert.equal(report.historyAdded, 1);
+  assert.equal(report.historyUpdated, 2);
+  assert.equal(report.historySkipped, 1);
+  assert.equal(state.data.bookmarks.length, 2);
+  assert.equal(state.data.bookmarks[0].id, originalBookmark.id);
+  assert.equal(state.data.bookmarks[1].title, 'Importado');
+  assert.equal(state.data.bookmarks[1].addedAt, '2025-02-01T00:00:00.000Z');
+  assert.equal(state.data.history.length, 2);
+  assert.equal(state.data.history[0].url, 'https://existing.example/');
+  assert.equal(state.data.history[0].id, originalHistory.id);
+  assert.equal(state.data.history[0].title, 'Existente atualizado');
+  assert.equal(state.data.history[1].url, 'https://imported.example/');
+  assert.equal(state.data.history[1].visitedAt, '2025-04-01T00:00:00.000Z');
+  // Repetir a mesma importação não cria duplicatas.
+  const again = state.importData({
+    bookmarks: [{ title: 'Importado', url: 'https://imported.example/' }],
+    history: [{ title: 'Importado', url: 'https://imported.example/', visitedAt: '2025-03-01T00:00:00.000Z' }],
+  });
+  assert.equal(again.bookmarksAdded, 0);
+  assert.equal(again.historyAdded, 0);
+  assert.equal(again.historyUpdated, 0);
+  assert.equal(state.data.bookmarks.length, 2);
+  assert.equal(state.data.history.length, 2);
+});
+
 test('estado persistido é higienizado ao carregar', () => {
   const raw = {
     version: 1,

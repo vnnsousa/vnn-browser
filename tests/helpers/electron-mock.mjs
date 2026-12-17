@@ -117,7 +117,7 @@ class MockApp extends EventEmitter {
   constructor() {
     super();
     this.paths = {};
-    this.appVersion = '0.1.0';
+    this.appVersion = '0.1.1';
     this.exitCode = null;
   }
   setName(name) { this.name = name; }
@@ -147,6 +147,10 @@ export const protocol = {
 };
 export const nativeTheme = Object.assign(new EventEmitter(), { shouldUseDarkColors: true });
 export const Menu = { setApplicationMenu() {} };
+export const dialog = {
+  openDialogResult: { canceled: true, filePaths: [] },
+  async showOpenDialog() { return this.openDialogResult; },
+};
 export const shell = {
   externalUrls: [],
   shownPaths: [],

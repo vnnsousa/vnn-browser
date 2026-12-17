@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-ff626c?style=for-the-badge" alt="Versão 0.1.0"></a>
+  <a href="https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.1"><img src="https://img.shields.io/badge/vers%C3%A3o-0.1.1-ff626c?style=for-the-badge" alt="Versão 0.1.1"></a>
   <a href="https://github.com/vnnsousa/vnn-browser"><img src="https://img.shields.io/badge/GitHub-vnnsousa%2Fvnn--browser-181717?style=for-the-badge&logo=github" alt="GitHub: vnnsousa/vnn-browser"></a>
   <a href="https://github.com/vnnsousa/vnn-browser/actions/workflows/ci.yml"><img src="https://github.com/vnnsousa/vnn-browser/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-52d3a2?style=for-the-badge" alt="Licença GPL-3.0-or-later">
@@ -24,7 +24,7 @@
 
 <p align="center">
   <a href="https://github.com/vnnsousa/vnn-browser"><strong>Repositório oficial: github.com/vnnsousa/vnn-browser</strong></a>
-  · <a href="https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0"><strong>Release v0.1.0</strong></a>
+  · <a href="https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.1"><strong>Release v0.1.1</strong></a>
 </p>
 
 <p align="center">
@@ -46,7 +46,7 @@ pilhas de abas, tela dividida, painéis de produtividade, notas, lista de
 leitura, favoritos, histórico, downloads, comandos rápidos e uma página
 inicial própria — tudo com armazenamento local e sem conta.
 
-> **Alpha honesto:** esta é a versão `0.1.0`. O VNN é um projeto original e
+> **Alpha honesto:** esta é a versão `0.1.1`. O VNN é um projeto original e
 > independente, **não um clone completo do Vivaldi**. Copiar o binário
 > proprietário e trocar o nome não seria software livre nem legalmente
 > sustentável. O que está aqui é código original, licenciado sob GPL-3.0, que
@@ -70,6 +70,7 @@ inicial própria — tudo com armazenamento local e sem conta.
 | ⌘ | **Comandos rápidos** | paleta Ctrl+K com busca, teclado e ações de abas, painéis, espaços e temas |
 | 🎨 | **Aparência própria** | tema automático, claro ou escuro e cinco cores de destaque |
 | 🏠 | **Páginas internas** | `vnn://start/` com atalhos e recentes; `vnn://settings/` com ajustes ao vivo |
+| 📥 | **Importador de navegadores** | traga favoritos e histórico de Chrome, Edge, Brave, Vivaldi, Chromium, Opera ou Firefox; ou importe favoritos de um HTML |
 | 🔐 | **Privacidade por padrão** | conteúdo isolado, sem conta/sync/telemetria própria e permissões sensíveis negadas |
 
 ### Atalhos de teclado
@@ -88,6 +89,27 @@ inicial própria — tudo com armazenamento local e sem conta.
 Clique com o botão direito em uma aba para fixar, dividir a tela, criar ou mover
 uma pilha e fechar. O botão direito no cabeçalho de uma pilha permite recolher,
 renomear ou desfazer o grupo.
+
+## 📥 Importar de outro navegador
+
+Abra **Configurações** (`Ctrl+,`) e procure o cartão **Importar de outro
+navegador**. Também dá para chegar direto pela paleta de comandos (`Ctrl+K` →
+“Importar favoritos e histórico de outro navegador”).
+
+1. Clique em **Procurar navegadores instalados**. O VNN localiza perfis locais de
+   **Google Chrome, Microsoft Edge, Brave, Vivaldi, Chromium, Opera e Firefox**,
+   mostrando quais têm favoritos e/ou histórico disponíveis.
+2. Marque os perfis desejados e escolha importar **Favoritos**, **Histórico** ou
+   ambos.
+3. Clique em **Importar**. Duplicatas e URLs já existentes são ignoradas, e
+   repetir a importação não cria cópias.
+
+Para qualquer navegador que exporte favoritos em **HTML** (formato Netscape),
+use **Importar favoritos de arquivo HTML…**. A importação é local e somente
+leitura: o VNN nunca altera o perfil de origem, não acessa senhas, cookies,
+preenchimento automático ou extensões, e não envia os dados para a rede.
+Histórico e favoritos importados entram no mesmo armazenamento local JSON
+descrito em [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## 🚀 Começando
 
@@ -130,7 +152,8 @@ renderer: HTML, CSS e JavaScript são carregados diretamente.
 `npm run smoke` abre uma instância real do Electron com perfil temporário e
 testa: página inicial `vnn://`, criação de aba, omnibox, um site HTTP local,
 favorito, pilha via diálogo, painel, paleta de comandos, configurações internas,
-tema, divisão de tela e persistência em disco.
+tema, divisão de tela, persistência em disco e importação real de favoritos e
+histórico de um perfil Vivaldi sintético.
 
 Para pedir uma captura opcional da janela (PowerShell):
 
@@ -147,10 +170,10 @@ Windows e do empacotamento Windows.
 
 ### Baixar uma release
 
-A release oficial **[VNN Browser v0.1.0](https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0)**
+A release oficial **[VNN Browser v0.1.1](https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.1)**
 está publicada no GitHub com o ZIP portátil
-`VNN-Browser-v0.1.0-win32-x64.zip` e `SHA256SUMS.txt`. O SHA-256 do ZIP é
-`ed4ab2e2ab284d601d2e84baad484704f559e40198939ec19cffe56510767b0a`.
+`VNN-Browser-v0.1.1-win32-x64.zip` e `SHA256SUMS.txt`. O SHA-256 do ZIP oficial
+está em `SHA256SUMS.txt`, anexado à release.
 
 ### Gerar o seu build
 
@@ -170,7 +193,7 @@ procura automaticamente no cache local do projeto.
 
 ### Publicar no GitHub
 
-O repositório local já vem com commits e a tag `v0.1.0`. O publicador em
+O repositório local já vem com commits e a tag `v0.1.1`. O publicador em
 Node.js aceita credencial de três formas: `GH_TOKEN`, `GITHUB_TOKEN` ou uma
 sessão autenticada do [GitHub CLI](https://cli.github.com/) (`gh auth login`).
 Também é possível reutilizar uma credencial já guardada pelo Git Credential
@@ -197,7 +220,7 @@ Use `node scripts/publish-github.mjs --help` para ver todas as opções
 Para publicar manualmente a tag depois, caso não use `-PushTags`:
 
 ```bash
-git push origin v0.1.0
+git push origin v0.1.1
 ```
 
 O workflow de release empacota o Windows x64, gera `SHA256SUMS.txt` e anexa os
@@ -317,9 +340,10 @@ Distribuído sob a **GNU General Public License v3.0 ou posterior**
 
 **VNN Browser** is an original, open-source desktop browser built with Electron
 and Chromium, inspired by the personal, customizable workflow pioneered by
-Vivaldi. Version 0.1.0 includes vertical tabs, tab stacks, workspaces, two-pane
+Vivaldi. Version 0.1.1 includes vertical tabs, tab stacks, workspaces, two-pane
 split view, bookmarks, local history, notes, reading list, downloads, a command
-palette, themes, and private `vnn://` start/settings pages. It is an early
+palette, themes, private `vnn://` start/settings pages, and a local importer for
+bookmarks and history from other browsers. It is an early
 alpha, **not a complete Vivaldi clone**, and contains no proprietary Vivaldi
 code or assets. Licensed under GPL-3.0-or-later. See [docs/PARITY.md](docs/PARITY.md)
 for the feature matrix and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the

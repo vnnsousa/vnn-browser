@@ -60,7 +60,7 @@ function createHarness(win, browserState, spies) {
     ...browserState.snapshot(),
     app: {
       name: 'VNN Browser',
-      version: '0.1.0',
+      version: '0.1.1',
       electron: 'test',
       chromium: 'test',
       node: process.versions.node,
@@ -373,12 +373,14 @@ test('páginas internas de início e configurações funcionam com a ponte vnnIn
   state.updateSettings({ displayName: 'Ana', accent: '#6da9ff' });
   state.recordVisit({ url: 'https://example.com/', title: 'Exemplo' });
   const listeners = new Set();
+  const importer = { scans: 0, runs: [], htmlImports: 0, scrolls: 0 };
+  let openImporterCallback = null;
   const bridge = {
     getState: async () => ({
       settings: state.settings,
       history: state.data.history,
       bookmarks: state.data.bookmarks,
-      version: '0.1.0',
+      version: '0.1.1',
       resolvedTheme: state.settings.theme === 'light' ? 'light' : 'dark',
       searchEngineLabels: { duckduckgo: 'DuckDuckGo', brave: 'Brave Search', google: 'Google', bing: 'Bing' },
     }),
@@ -388,6 +390,30 @@ test('páginas internas de início e configurações funcionam com a ponte vnnIn
       return state.settings;
     },
     navigate: () => {},
+    scanImportSources: async () => {
+      importer.scans += 1;
+      return { sources: [
+        { id: 'chromium-vivaldi', engine: 'chromium', browserId: 'vivaldi', browserName: 'Vivaldi', profileName: 'Pessoal', hasBookmarks: true, hasHistory: true },
+        { id: 'firefox-default', engine: 'firefox', browserId: 'firefox', browserName: 'Mozilla Firefox', profileName: 'default', hasBookmarks: true, hasHistory: false },
+      ] };
+    },
+    runImport: async (payload) => {
+      importer.runs.push(payload);
+      return {
+        ok: true, cancelled: false,
+        totals: { bookmarksAdded: 2, bookmarksSkipped: 1, historyAdded: 3, historyUpdated: 1, historySkipped: 0 },
+        results: [{ label: 'Vivaldi — Pessoal', bookmarksAdded: 2, bookmarksSkipped: 1, historyAdded: 3, historyUpdated: 1, historySkipped: 0, warnings: [] }],
+      };
+    },
+    importHtml: async () => {
+      importer.htmlImports += 1;
+      return {
+        ok: true, cancelled: false,
+        totals: { bookmarksAdded: 1, bookmarksSkipped: 0, historyAdded: 0, historyUpdated: 0, historySkipped: 0 },
+        results: [{ label: 'favoritos.html', bookmarksAdded: 1, bookmarksSkipped: 0, historyAdded: 0, historyUpdated: 0, historySkipped: 0, warnings: [] }],
+      };
+    },
+    onOpenImporter: (callback) => { openImporterCallback = callback; },
     onState: (listener) => listeners.add(listener),
   };
   const errors = [];
@@ -413,7 +439,12 @@ test('páginas internas de início e configurações funcionam com a ponte vnnIn
 
     settingsDom = await JSDOM.fromURL(`${origin}/src/pages/settings.html`, {
       runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole,
-      beforeParse(window) { window.vnnInternal = bridge; },
+      beforeParse(window) {
+        window.vnnInternal = bridge;
+        window.HTMLElement.prototype.scrollIntoView = function scrollIntoView() {
+          if (this.id === 'import-card') importer.scrolls += 1;
+        };
+      },
     });
     await new Promise((resolve) => settingsDom.window.addEventListener('load', resolve, { once: true }));
     const sd = settingsDom.window.document;
@@ -424,6 +455,38 @@ test('páginas internas de início e configurações funcionam com a ponte vnnIn
     sd.querySelector('#toggle-bookmarks').click();
     await waitFor(() => state.settings.showBookmarksBar === false, 'switch de favoritos alterado');
     assert.equal(sd.querySelector('#toggle-bookmarks').getAttribute('aria-checked'), 'false');
+
+    // Importador: busca de perfis, seleção, execução e resultado.
+    assert.equal(sd.querySelector('#run-import').disabled, true);
+    sd.querySelector('#scan-import').click();
+    await waitFor(() => sd.querySelectorAll('.import-source').length === 2, 'dois perfis de importação listados');
+    assert.equal(importer.scans, 1);
+    assert.equal(sd.querySelector('#import-sources-wrap').hidden, false);
+    assert.match(sd.querySelector('#import-sources').textContent, /Vivaldi/);
+    assert.match(sd.querySelector('#import-sources').textContent, /Favoritos/);
+    assert.equal(sd.querySelector('#run-import').disabled, true);
+    sd.querySelector('#import-select-all').click();
+    assert.equal(sd.querySelectorAll('[data-import-source]:checked').length, 2);
+    assert.equal(sd.querySelector('#run-import').disabled, false);
+    assert.equal(sd.querySelector('#run-import').textContent, 'Importar 2 perfis');
+    sd.querySelector('#run-import').click();
+    await waitFor(() => sd.querySelector('.import-result-summary'), 'resultado da importação exibido');
+    assert.equal(importer.runs.length, 1);
+    assert.deepEqual(Array.from(importer.runs[0].sourceIds).sort(), ['chromium-vivaldi', 'firefox-default']);
+    assert.equal(importer.runs[0].includeBookmarks, true);
+    assert.equal(importer.runs[0].includeHistory, true);
+    assert.match(sd.querySelector('#import-results').textContent, /2 favoritos adicionados/);
+    assert.match(sd.querySelector('#import-results').textContent, /4 registros de histórico/);
+    assert.equal(sd.querySelector('#import-status').dataset.tone, 'success');
+
+    // Importação de arquivo HTML tem seu próprio caminho.
+    sd.querySelector('#import-html-button').click();
+    await waitFor(() => importer.htmlImports === 1 && /1 favorito adicionado/.test(sd.querySelector('#import-results').textContent), 'importação HTML exibida');
+    assert.match(sd.querySelector('#import-results').textContent, /favoritos\.html/);
+
+    // O comando da paleta sinaliza a página para rolar até o importador.
+    openImporterCallback();
+    assert.equal(importer.scrolls, 1);
     assert.equal(errors.length, 0, errors.map((error) => error.message).join('\n'));
   } finally {
     startDom?.window.close();

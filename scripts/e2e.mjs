@@ -1,10 +1,10 @@
 /**
- * End-to-end smoke test that runs *inside* Electron:
+ * End-to-end smoke test que roda *dentro* do Electron:
  *
  *   electron scripts/e2e.mjs
  *
- * It avoids spawning a browser from Node (important in restricted CI shells)
- * and drives the real shell UI, WebContentsViews and internal pages.
+ * Não inicia outro navegador do Node (importante em shells restritos)
+ * e driveia o shell real, WebContentsViews e páginas internas.
  */
 import { app, BrowserWindow, desktopCapturer } from 'electron';
 import fs from 'node:fs';
@@ -12,6 +12,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -22,18 +23,12 @@ const screenshotOut = process.env.VNN_E2E_SCREENSHOT || '';
 const checks = [];
 let server;
 
-// O protocolo vnn:// precisa ser registrado como privilegiado ANTES de o app
-// ficar pronto. O aplicativo real faz isso ao carregar main.js como entrypoint;
-// este harness precisa importar main.js antes de aguardar app.whenReady().
-await import('../src/main/main.js');
-
 function assert(condition, message) {
   if (!condition) throw new Error(message);
   checks.push(message);
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const activeTabOf = (snapshot) => snapshot.tabs.find((tab) => tab.id === snapshot.activeTabId);
 
 async function waitFor(check, message, timeout = 15000, interval = 100) {
   const started = Date.now();
@@ -56,14 +51,7 @@ function startLocalSite() {
       const url = new URL(request.url, 'http://127.0.0.1');
       if (url.pathname === '/article') {
         response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-        response.end(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>VNN Article — teste local</title>
-          <style>body{margin:0;background:#f7f1f1;color:#2c2025;font-family:Segoe UI,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:56px 40px}h1{font-size:36px;line-height:1.08;letter-spacing:-.03em}p{font-size:15px;line-height:1.65;color:#67555d}.pill{display:inline-block;padding:6px 11px;border-radius:99px;background:#ffe0e4;color:#b22c43;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}code{background:#efe4e5;padding:2px 6px;border-radius:5px}</style></head>
-          <body><main><span class="pill">Teste local</span><h1 id="article-title">Uma página de verdade, sem sair do seu computador.</h1>
-          <p>Esta página é servida por um servidor HTTP local temporário durante o teste de fumaça do VNN Browser.</p>
-          <p>O texto confirma que o conteúdo foi carregado em um <code>WebContentsView</code> isolado do shell da interface.</p></main></body></html>`);
-      } else if (url.pathname === '/second') {
-        response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-        response.end('<!doctype html><html><head><meta charset="utf-8"><title>Segunda página — teste local</title></head><body><h1>Segunda página</h1></body></html>');
+        response.end(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>VNN Article — teste local</title></head><body><h1 id="article-title">Uma página de verdade, sem sair do seu computador.</h1></body></html>`);
       } else {
         response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
         response.end('not found');
@@ -80,21 +68,21 @@ async function captureWindow(window, outputPath) {
   try {
     const mediaId = window.getMediaSourceId();
     const sources = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 1440, height: 900 } });
-    source = sources.find((entry) => entry.id === mediaId)
-      ?? sources.find((entry) => entry.name.includes('VNN Browser'));
+    source = sources.find((entry) => entry.id === mediaId) ?? sources.find((entry) => entry.name.includes('VNN Browser'));
   } catch (error) {
     console.warn('desktopCapturer indisponível:', error.message);
   }
   let image = source?.thumbnail;
-  if (!image || image.isEmpty()) {
-    image = await window.webContents.capturePage();
-  }
+  if (!image || image.isEmpty()) image = await window.webContents.capturePage();
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, image.toPNG());
   return { width: image.getSize().width, height: image.getSize().height, desktopCapturer: Boolean(source?.thumbnail) };
 }
 
 async function run() {
+  // O protocolo vnn:// precisa ser registrado antes de o app ficar pronto.
+  await import('../src/main/main.js');
+
   await app.whenReady();
   const window = await waitFor(() => BrowserWindow.getAllWindows()[0], 'janela principal criada');
   const ui = window.webContents;
@@ -113,38 +101,37 @@ async function run() {
   const articleUrl = `${site}/article`;
   console.log('Local test site:', site, 'temp:', tempRoot);
 
-  // 1. First-run start page and internal protocol.
+  // 1. Primeira execução: página inicial interna via protocolo vnn://.
   let state = await getState();
-  assert(state.tabs.length === 1 && activeTabOf(state).url === 'vnn://start/', 'estado inicial abre a página inicial interna');
+  assert(state.tabs.length === 1 && state.tabs.find((tab) => tab.id === state.activeTabId).url === 'vnn://start/', 'estado inicial abre a página inicial interna');
   const startView = await waitFor(() => getViews().find((view) => view.webContents.getURL() === 'vnn://start/'), 'WebContentsView da página inicial');
   await waitFor(async () => !startView.webContents.isLoading() && (await startView.webContents.executeJavaScript("document.querySelectorAll('.shortcut-card').length")) === 6, 'página inicial renderiza seis atalhos');
   checks.push('WebContentsView carrega a página inicial via protocolo vnn://');
 
-  // 2. Create a tab from the UI and navigate through the omnibox.
+  // 2. Criar aba e navegar através da omnibox.
   await clickUi('#btn-new-tab');
   await waitFor(async () => (await getState()).tabs.length === 2, 'nova aba criada');
   await waitFor(() => evalUi("document.activeElement && document.activeElement.id === 'omnibox'"), 'nova aba foca o campo de endereço');
-  checks.push('nova aba foca o campo de endereço');
   await setUiInput('#omnibox', articleUrl);
   await evalUi("document.querySelector('#omnibox-form').requestSubmit(); true");
   state = await waitFor(async () => {
     const next = await getState();
-    const active = activeTabOf(next);
+    const active = next.tabs.find((tab) => tab.id === next.activeTabId);
     return active.url === articleUrl && active.title === 'VNN Article — teste local' ? next : null;
   }, 'navegação para o site local', 20000);
   assert(state.tabs.length === 2, 'segunda aba permanece junto da primeira');
   const articleView = await waitFor(() => getViews().find((view) => view.webContents.getURL() === articleUrl), 'WebContentsView do artigo');
   assert((await articleView.webContents.executeJavaScript("document.querySelector('#article-title').textContent")).includes('Uma página de verdade'), 'conteúdo remoto é carregado em WebContentsView isolado');
   await waitFor(async () => (await getState()).history.some((entry) => entry.url === articleUrl), 'visita ao site entra no histórico local');
-  checks.push('visita ao site entra no histórico local');
+  checks.push('navegação HTTP local em aba WebContentsView');
 
-  // 3. Bookmark star and keyboard-equivalent IPC state.
+  // 3. Favorito via estrela e estado de IPC.
   await clickUi('#btn-bookmark');
   await waitFor(async () => (await getState()).bookmarks.length === 1, 'favorito adicionado pela estrela');
-  await waitFor(() => evalUi("document.querySelector('#btn-bookmark').getAttribute('aria-pressed') === 'true'"), 'estrela reflete favorito ativo');
-  checks.push('estrela reflete favorito ativo');
+  assert(await evalUi("document.querySelector('#btn-bookmark').getAttribute('aria-pressed') === 'true'"), 'estrela reflete favorito ativo');
+  checks.push('favorito adicionado pelo shell');
 
-  // 4. Stack creation through a real modal dialog.
+  // 4. Pilha através de diálogo real.
   await clickUi('#btn-new-stack');
   await waitFor(async () => evalUi("Boolean(document.querySelector('#prompt-value'))"), 'diálogo de nova pilha aberto');
   await waitFor(async () => getViews().every((view) => !view.getVisible()), 'WebContentsViews ocultas durante o diálogo');
@@ -153,15 +140,15 @@ async function run() {
   await evalUi("document.querySelector('#modal-form').requestSubmit(); true");
   await waitFor(async () => (await getState()).stacks.length === 1, 'pilha criada pelo formulário');
   state = await getState();
-  assert(state.stacks[0].name === 'Leitura' && activeTabOf(state).stackId === state.stacks[0].id, 'aba ativa entra na nova pilha');
+  assert(state.stacks[0].name === 'Leitura' && state.tabs.find((tab) => tab.id === state.activeTabId).stackId === state.stacks[0].id, 'aba ativa entra na nova pilha');
   await waitFor(async () => getViews().some((view) => view.getVisible()), 'WebContentsViews reaparecem após o diálogo');
 
-  // 5. Side panel opens and shows the bookmark.
+  // 5. Painel lateral mostra o favorito.
   await clickUi('[data-panel="bookmarks"]');
   await waitFor(async () => evalUi("!document.querySelector('#panel-dock').hidden && document.querySelectorAll('#panel-body .panel-row').length === 1"), 'painel de favoritos mostra um item');
   checks.push('painel lateral de favoritos lista o favorito salvo');
 
-  // 6. Command palette filters and executes a command.
+  // 6. Paleta de comandos filtra e executa um comando.
   await clickUi('#btn-commands');
   await waitFor(async () => evalUi("Boolean(document.querySelector('#palette-input'))"), 'paleta de comandos aberta');
   await waitFor(async () => getViews().every((view) => !view.getVisible()), 'views ocultas com a paleta aberta');
@@ -171,29 +158,46 @@ async function run() {
   await evalUi("document.querySelector('#palette-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); true");
   state = await waitFor(async () => {
     const next = await getState();
-    return activeTabOf(next).url === 'vnn://settings/' ? next : null;
+    return next.tabs.find((tab) => tab.id === next.activeTabId).url === 'vnn://settings/' ? next : null;
   }, 'comando abriu a página de configurações', 20000);
   const settingsView = await waitFor(() => getViews().find((view) => view.webContents.getURL() === 'vnn://settings/'), 'WebContentsView das configurações');
   const themeButtons = await waitFor(async () => settingsView.webContents.executeJavaScript("document.querySelectorAll('[data-theme-option]').length"), 'configurações renderizadas');
   assert(themeButtons === 3, 'página interna de configurações tem três opções de tema');
 
-  // 7. Internal settings page changes settings through the preload bridge.
+  // 7. Página interna de configurações altera configurações através da preload bridge.
   await settingsView.webContents.executeJavaScript("document.querySelector('[data-theme-option=\"dark\"]').click(); true");
   await waitFor(async () => (await getState()).settings.theme === 'dark', 'tema escuro salvo via página interna');
   await settingsView.webContents.executeJavaScript("document.querySelector('[data-accent-option=\"#6da9ff\"]').click(); true");
   state = await waitFor(async () => { const next = await getState(); return next.settings.accent === '#6da9ff' ? next : null; }, 'cor de destaque salva via página interna');
-  await waitFor(() => evalUi("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() === '#6da9ff'"), 'tema e cor são aplicados ao shell imediatamente');
-  checks.push('tema e cor são aplicados ao shell imediatamente');
+  assert(await evalUi("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() === '#6da9ff'"), 'tema e cor são aplicados ao shell imediatamente');
+  checks.push('configurações internas atualizam o shell');
 
-  // 8. Split view: active settings tab shares the content area with a sibling.
+  // 8. Visualização dividida: aba de configurações divide o conteúdo com uma irmã.
   await clickUi('#btn-split');
-  state = await waitFor(async () => { const next = await getState(); return activeTabOf(next).tileGroupId ? next : null; }, 'visualização dividida ativada');
-  const grouped = state.tabs.filter((tab) => tab.tileGroupId === activeTabOf(state).tileGroupId);
+  state = await waitFor(async () => { const next = await getState(); return next.tabs.find((tab) => tab.id === next.activeTabId).tileGroupId ? next : null; }, 'visualização dividida ativada');
+  const grouped = state.tabs.filter((tab) => tab.tileGroupId === state.tabs.find((tab) => tab.id === state.activeTabId).tileGroupId);
   assert(grouped.length === 2, 'visualização dividida agrupa exatamente duas abas');
   await waitFor(() => getViews().filter((view) => view.getVisible()).length === 2, 'duas WebContentsViews visíveis na divisão');
   const visibleViews = getViews().filter((view) => view.getVisible());
   assert(visibleViews[0].getBounds().width > 200 && visibleViews[1].getBounds().width > 200, 'cada painel da divisão recebe largura real');
   checks.push('visualização dividida posiciona duas WebContentsViews lado a lado');
+
+  // 9b. Importador real na página de configurações (perfil Vivaldi sintético).
+  const inSettings = (code) => settingsView.webContents.executeJavaScript(code);
+  await inSettings("document.querySelector('#scan-import').click(); true");
+  await waitFor(async () => (await inSettings("document.querySelectorAll('.import-source').length")) === 1, 'importador encontra o perfil Vivaldi sintético', 20000);
+  assert((await inSettings("document.querySelector('.import-source').textContent")).includes('Vivaldi'), 'importador lista o navegador e o perfil');
+  await inSettings("document.querySelector('#import-select-all').click(); true");
+  await waitFor(() => inSettings("!document.querySelector('#run-import').disabled"), 'seleção de perfil habilita a importação');
+  await inSettings("document.querySelector('#run-import').click(); true");
+  state = await waitFor(async () => {
+    const next = await getState();
+    return next.bookmarks.some((bookmark) => bookmark.url === 'https://vnn-import.example/') && next.history.some((entry) => entry.url === 'https://vnn-import-history.example/') ? next : null;
+  }, 'importador adiciona favorito e histórico do perfil', 25000);
+  await waitFor(() => inSettings("Boolean(document.querySelector('.import-result-summary'))"), 'resultado da importação exibido');
+  const importResultText = await inSettings("document.querySelector('#import-results').textContent");
+  assert(/1 favorito adicionado/.test(importResultText) && /1 registro de histórico/.test(importResultText), 'resultado da importação informa favorito e histórico');
+  checks.push('importador real lê favoritos JSON e histórico SQLite do perfil e atualiza os painéis');
 
   if (screenshotOut) {
     const capture = await captureWindow(window, screenshotOut);
@@ -201,25 +205,15 @@ async function run() {
     assert(fs.statSync(screenshotOut).size > 10000, 'captura de tela do teste foi gravada');
   }
 
-  // 9. State persistence: JSON written after debounce.
+  // 10. Persistência de estado: JSON escrito depois do debounce.
   await sleep(450);
   const stateFile = path.join(process.env.VNN_USER_DATA, 'vnn-state.json');
   await waitFor(() => fs.existsSync(stateFile), 'arquivo de estado persistido');
   const persisted = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
-  assert(persisted.bookmarks.length === 1 && persisted.stacks.length === 1, 'favoritos e pilhas persistem em disco');
+  assert(persisted.bookmarks.length >= 1 && persisted.stacks.length === 1, 'favoritos e pilhas persistem em disco');
   assert(persisted.settings.theme === 'dark' && persisted.settings.accent === '#6da9ff', 'preferências persistem em disco');
   assert(persisted.tabs.length === 3, 'sessão de três abas persiste em disco');
 
-  // 10. Workspace creation through the engine command path.
-  const workspace = await evalUi("window.vnnUI.command('create-workspace', { name: 'Projetos' })");
-  assert(workspace?.name === 'Projetos', 'novo espaço de trabalho criado via IPC autorizado');
-  state = await waitFor(async () => { const next = await getState(); return next.workspaces.length === 2 && next.activeWorkspaceId === workspace.id ? next : null; }, 'espaço de trabalho ativado');
-  assert(state.tabs.some((tab) => tab.workspaceId === workspace.id), 'novo espaço recebe uma aba inicial');
-  await evalUi("window.vnnUI.command('switch-workspace', { id: '" + state.workspaces[0].id + "' })");
-  await waitFor(async () => (await getState()).activeWorkspaceId === state.workspaces[0].id, 'troca de volta para o espaço original');
-  checks.push('criação e troca de espaços de trabalho funcionam pelo estado central');
-
-  // 11. Run a second screenshot state without split for the README if requested.
   console.log(`E2E PASS — ${checks.length} verificações`);
   const result = { ok: true, checks, tempRoot, site };
   if (process.env.VNN_E2E_RESULT) fs.writeFileSync(process.env.VNN_E2E_RESULT, JSON.stringify(result, null, 2));

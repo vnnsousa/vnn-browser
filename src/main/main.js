@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  dialog,
   Menu,
   WebContentsView,
   ipcMain,
@@ -13,6 +14,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BrowserState } from './browser-state.js';
+import {
+  discoverImportSources,
+  parseBookmarkHtml,
+  publicImportSource,
+  readImportSource,
+} from './importer.js';
 import { JsonStore } from './json-store.js';
 import {
   HOME_URL,
@@ -58,6 +65,10 @@ const views = new Map();
 const webContentsToTab = new Map();
 /** @type {Set<string>} */
 const loadedTabs = new Set();
+/** @type {Map<string, object>} */
+const importCatalog = new Map();
+/** @type {Map<string, string>} */
+const pendingInternalSignals = new Map();
 
 let contentBounds = { x: 0, y: 0, width: 0, height: 0 };
 let overlayActive = false;
@@ -321,6 +332,7 @@ function createViewForTab(tab) {
 function destroyView(tabId) {
   const view = views.get(tabId);
   if (!view) return;
+  pendingInternalSignals.delete(tabId);
   views.delete(tabId);
   loadedTabs.delete(tabId);
   const wc = view.webContents;
@@ -369,6 +381,11 @@ function wireViewEvents(wc, tabId) {
     browserState.updateTab(tabId, { url: normalized, title: titleForUrl(normalized), favicon: '', loading: true });
     scheduleSave();
     queuePush();
+    const pendingSignal = pendingInternalSignals.get(tabId);
+    if (pendingSignal && isInternalUrl(actualUrl) && !wc.isDestroyed()) {
+      pendingInternalSignals.delete(tabId);
+      wc.send(pendingSignal);
+    }
   });
 
   wc.on('did-start-loading', () => {
@@ -547,6 +564,76 @@ function toggleBookmarkForActive() {
   return { added: true, bookmark };
 }
 
+function emptyImportCounts() {
+  return { bookmarksAdded: 0, bookmarksSkipped: 0, historyAdded: 0, historyUpdated: 0, historySkipped: 0 };
+}
+
+function sumImportResults(results) {
+  const totals = emptyImportCounts();
+  for (const result of results) {
+    for (const key of Object.keys(totals)) totals[key] += Number(result[key]) || 0;
+  }
+  return totals;
+}
+
+async function runImportForSources(payload = {}) {
+  const sourceIds = Array.isArray(payload.sourceIds)
+    ? [...new Set(payload.sourceIds.filter((value) => typeof value === 'string'))].slice(0, 50)
+    : [];
+  const includeBookmarks = payload.includeBookmarks !== false;
+  const includeHistory = payload.includeHistory !== false;
+  if (!sourceIds.length) throw new Error('Selecione pelo menos um perfil para importar.');
+  if (!includeBookmarks && !includeHistory) throw new Error('Escolha favoritos, histórico ou ambos.');
+
+  const results = [];
+  let mutated = false;
+  for (const sourceId of sourceIds) {
+    const source = importCatalog.get(sourceId);
+    if (!source) {
+      results.push({ ...emptyImportCounts(), sourceId, label: 'Perfil não encontrado', warnings: ['Faça uma nova busca de navegadores e tente novamente.'] });
+      continue;
+    }
+    const label = `${source.browserName} — ${source.profileName}`;
+    try {
+      const data = await readImportSource(source, { includeBookmarks, includeHistory });
+      const applied = browserState.importData({ bookmarks: data.bookmarks, history: data.history });
+      if (applied.bookmarksAdded || applied.historyAdded || applied.historyUpdated) mutated = true;
+      results.push({ ...applied, sourceId, label, warnings: data.warnings });
+    } catch (error) {
+      results.push({ ...emptyImportCounts(), sourceId, label, warnings: [String(error?.message ?? error)] });
+    }
+  }
+  const totals = sumImportResults(results);
+  if (mutated) {
+    changed();
+    broadcastInternalSnapshot();
+  }
+  return { ok: true, cancelled: false, totals, results, importedAt: new Date().toISOString() };
+}
+
+async function importBookmarksFromHtmlFile() {
+  if (!mainWindow || mainWindow.isDestroyed()) throw new Error('A janela principal não está disponível.');
+  const selection = await dialog.showOpenDialog(mainWindow, {
+    title: 'Importar favoritos de outro navegador',
+    buttonLabel: 'Importar favoritos',
+    properties: ['openFile'],
+    filters: [{ name: 'Favoritos exportados (HTML)', extensions: ['html', 'htm'] }],
+  });
+  if (!selection || selection.canceled || !selection.filePaths?.length) return { ok: false, cancelled: true };
+  const filePath = selection.filePaths[0];
+  const stats = fs.statSync(filePath);
+  if (!stats.isFile() || stats.size > 25_000_000) throw new Error('O arquivo precisa ser um HTML de até 25 MB.');
+  const bookmarks = parseBookmarkHtml(fs.readFileSync(filePath, 'utf8'));
+  const applied = browserState.importData({ bookmarks, history: [] });
+  const totals = { ...emptyImportCounts(), ...applied };
+  const warnings = [];
+  if (!bookmarks.length) warnings.push('Nenhum favorito http(s) válido foi encontrado no arquivo HTML.');
+  const results = [{ ...applied, sourceId: 'html-file', label: path.basename(filePath), warnings }];
+  changed();
+  broadcastInternalSnapshot();
+  return { ok: true, cancelled: false, totals, results, importedAt: new Date().toISOString() };
+}
+
 function handleUiCommand(type, payload = {}) {
   switch (type) {
     case 'new-tab': {
@@ -645,6 +732,33 @@ function handleUiCommand(type, payload = {}) {
       changed({ structure: true });
       setTimeout(focusActiveView, 0);
       return { tabId: tab.id };
+    }
+    case 'open-import': {
+      let tab = browserState.getTabsForWorkspace().find((item) => item.url === SETTINGS_URL);
+      if (tab) browserState.activateTab(tab.id);
+      else tab = browserState.createTab({ url: SETTINGS_URL, workspaceId: browserState.data.activeWorkspaceId, active: true });
+      changed({ structure: true });
+      const view = views.get(tab.id);
+      const channel = 'internal:open-importer';
+      if (view && !view.webContents.isDestroyed() && isInternalUrl(view.webContents.getURL()) && !view.webContents.isLoading()) {
+        view.webContents.send(channel);
+      } else {
+        pendingInternalSignals.set(tab.id, channel);
+      }
+      setTimeout(focusActiveView, 0);
+      return { tabId: tab.id };
+    }
+    case 'import-scan': {
+      importCatalog.clear();
+      const discovered = discoverImportSources();
+      for (const source of discovered) importCatalog.set(source.id, source);
+      return { sources: discovered.map(publicImportSource) };
+    }
+    case 'import-run': {
+      return runImportForSources(payload);
+    }
+    case 'import-html': {
+      return importBookmarksFromHtmlFile();
     }
     case 'toggle-bookmark': {
       const result = toggleBookmarkForActive();
@@ -933,6 +1047,18 @@ function registerIpcHandlers() {
   ipcMain.handle('internal:update-settings', (event, patch) => {
     if (!isTrustedInternalSender(event)) throw new Error('Origem interna não autorizada.');
     return handleUiCommand('update-settings', { patch });
+  });
+  ipcMain.handle('internal:import-scan', (event) => {
+    if (!isTrustedInternalSender(event)) throw new Error('Origem interna não autorizada.');
+    return handleUiCommand('import-scan', {});
+  });
+  ipcMain.handle('internal:import-run', (event, payload) => {
+    if (!isTrustedInternalSender(event)) throw new Error('Origem interna não autorizada.');
+    return handleUiCommand('import-run', payload && typeof payload === 'object' ? payload : {});
+  });
+  ipcMain.handle('internal:import-html', (event) => {
+    if (!isTrustedInternalSender(event)) throw new Error('Origem interna não autorizada.');
+    return handleUiCommand('import-html', {});
   });
   ipcMain.on('internal:navigate', (event, input) => {
     if (!isTrustedInternalSender(event)) return;

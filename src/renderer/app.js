@@ -802,6 +802,7 @@
     }), 'Ctrl Shift T', 'desfazer fechar');
     add('Navegação', 'close-tab', 'Fechar aba atual', 'x', closeThen(() => runCommand('close-tab')), 'Ctrl W', 'fechar');
     add('Navegação', 'settings', 'Abrir configurações', 'sliders', closeThen(() => runCommand('open-settings')), 'Ctrl ,', 'preferencias opcoes aparencia tema');
+    add('Navegação', 'import', 'Importar favoritos e histórico de outro navegador', 'download', closeThen(() => runCommand('open-import')), '', 'importar chrome edge brave firefox vivaldi favoritos historico');
     add('Navegação', 'theme', 'Alternar tema claro/escuro', appState.app.resolvedTheme === 'dark' ? 'sun' : 'moon', closeThen(() => runCommand('update-settings', { patch: { theme: appState.app.resolvedTheme === 'dark' ? 'light' : 'dark' } })), '', 'modo escuro claro aparencia');
     add('Navegação', 'devtools', 'Abrir ferramentas de desenvolvedor da página', 'command', closeThen(() => runCommand('devtools')), '', 'devtools inspecionar console');
 

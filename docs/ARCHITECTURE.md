@@ -99,6 +99,31 @@ arquivos:
 Não existe acesso arbitrário a arquivos pelo protocolo. As páginas internas
 têm CSP restritiva e não carregam recursos remotos.
 
+### Importador de outros navegadores
+
+[`src/main/importer.js`](../src/main/importer.js) é um módulo Node sem
+dependência de Electron, responsável por descobrir e ler perfis locais:
+
+- **Chromium e derivados** — Chrome, Edge, Brave, Vivaldi, Chromium e Opera:
+  `Bookmarks` (JSON) para favoritos e `History` (SQLite) para histórico.
+- **Firefox** — `places.sqlite` (SQLite) para favoritos e histórico.
+- **HTML** — arquivo Netscape Bookmark exportado por praticamente qualquer
+  navegador; importa favoritos e achata a estrutura de pastas nesta versão.
+
+A descoberta só testa a existência de caminhos e arquivos; não abre bancos nem
+lê conteúdo. A leitura ocorre apenas para os perfis que a pessoa marca em
+`vnn://settings/` e confirma. Somente URLs `http(s)` são aceitas. Senhas,
+cookies, autofill, extensões e sessões não são tocados.
+
+Bancos SQLite são copiados para uma pasta temporária própria (incluindo
+`-wal`/`-shm`, quando presentes) e abertos a partir da cópia, para não bloquear
+nem modificar o perfil de origem. A leitura usa `node:sqlite` e pede BigInt nos
+carimbos de tempo do Chromium, que excedem `Number.MAX_SAFE_INTEGER`.
+`BrowserState.importData` normaliza, deduplica por URL, preserva a visita mais
+recente e retorna contagens de adicionados/ignorados. A interface é uma
+subpágina da configuração interna e o comando `open-import` da paleta reutiliza
+a aba `vnn://settings/`, sinalizando a seção de importação.
+
 ## Modelo de estado
 
 [`BrowserState`](../src/main/browser-state.js) é uma classe JavaScript pura,
@@ -144,10 +169,10 @@ genérico, `eval`, `remote` ou acesso a módulos arbitrários.
 | Família | Exemplos de comandos |
 | --- | --- |
 | Abas | `new-tab`, `activate-tab`, `close-tab`, `reopen-tab`, `cycle-tab`, `navigate` |
-| Navegação | `back`, `forward`, `reload`, `stop`, `home`, `open-settings` |
+| Navegação | `back`, `forward`, `reload`, `stop`, `home`, `open-settings`, `open-import` |
 | Organização | `create-stack`, `assign-stack`, `toggle-stack`, `toggle-pin`, `toggle-split`, `split-with` |
 | Espaços | `create-workspace`, `switch-workspace`, `rename-workspace`, `delete-workspace` |
-| Dados | `toggle-bookmark`, `add-note`, `add-reading`, `clear-history`, `clear-downloads`, `open-download` |
+| Dados | `toggle-bookmark`, `add-note`, `add-reading`, `clear-history`, `clear-downloads`, `open-download`, `import-scan`, `import-run`, `import-html` |
 | Preferências | `update-settings` |
 | Janela | `toggle-fullscreen`, `devtools`, `focus-view` |
 
@@ -162,6 +187,9 @@ Eventos do processo principal para o shell usam canais separados:
 - `getState()` → configurações, histórico recente, favoritos e versão;
 - `updateSettings(patch)` → validação reaproveitada de `BrowserState`;
 - `navigate(input)` → resolução de URL/busca no processo principal;
+- `scanImportSources()`, `runImport(payload)`, `importHtml()` → importador local;
+- `onOpenImporter(callback)` → rolagem até o cartão de importação quando aberto
+  pela paleta de comandos;
 - `onState(callback)` → atualização depois de mudanças de preferências.
 
 ## Navegação e omnibox
@@ -193,6 +221,8 @@ são bloqueadas; `mailto:` e `tel:` são entregues ao sistema operacional.
 - A paleta de comandos oferece DevTools apenas para a view ativa, útil para
   desenvolvimento; isso não amplia o acesso das páginas ao Node.
 - Não há servidor, conta, telemetria própria nem sincronização.
+- O importador é opt-in, local e somente leitura; a origem nunca é enviada à
+  rede e os dados importados entram no mesmo JSON local não criptografado.
 - O histórico e as notas ficam em JSON local não criptografado. Isso é
   documentado em [`PRIVACY.md`](PRIVACY.md); não é um navegador para ameaças de
   alto risco.
@@ -205,9 +235,10 @@ são bloqueadas; `mailto:` e `tel:` são entregues ao sistema operacional.
 | Navegação | [`tests/navigation.test.js`](../tests/navigation.test.js) | resolução de URL/busca, bloqueio de esquemas, títulos, favicons |
 | Persistência | [`tests/json-store.test.js`](../tests/json-store.test.js) | round-trip, substituição, recuperação de JSON corrompido |
 | Processo principal | [`tests/main-ipc.test.js`](../tests/main-ipc.test.js) | IPC autorizado, protocolo `vnn://`, `WebContentsView`, comandos, broadcasts internos, permissões e downloads com Electron simulado |
+| Importador | [`tests/importer.test.js`](../tests/importer.test.js) | JSON/HTML/SQLite do Chromium e Firefox, descoberta de perfis, BigInt, deduplicação e falhas não fatais |
 | Interface | [`tests/renderer-dom.test.js`](../tests/renderer-dom.test.js) | shell real em jsdom com API simulada, modais, paleta, tema, painéis e páginas internas |
 | Lint | [`scripts/lint.mjs`](../scripts/lint.mjs) | sintaxe via Acorn, JSON e espaços em branco finais |
-| Ponta a ponta | [`scripts/e2e.mjs`](../scripts/e2e.mjs) | Electron real: views, página interna, IPC, persistência, divisão e captura opcional |
+| Ponta a ponta | [`scripts/e2e.mjs`](../scripts/e2e.mjs) | Electron real: views, página interna, IPC, persistência, divisão, importação de perfil sintético e captura opcional |
 
 Os testes unitários e de DOM rodam com `npm test` sem abrir janela. O smoke
 Electron exige uma sessão gráfica, é executado localmente por `npm run smoke` e

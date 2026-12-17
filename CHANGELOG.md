@@ -4,6 +4,42 @@ Todos os cambios notáveis deste projeto são documentados aqui. O formato segue
 de forma leve, [Keep a Changelog](https://keepachangelog.com/pt-br/1.1.0/) e
 versionamento semântico.
 
+## [0.1.1] — 2026-12-17
+
+Versão com importador local de outros navegadores.
+
+### Adicionado
+
+- Importação de **favoritos e histórico** de perfis locais de Google Chrome,
+  Microsoft Edge, Brave, Vivaldi, Chromium, Opera e Mozilla Firefox.
+- Leitura somente leitura dos dados de origem: JSON de favoritos do Chromium,
+  `History` SQLite e `places.sqlite` do Firefox, sempre a partir de uma cópia
+  temporária quando é SQLite.
+- Importação de favoritos por arquivo **HTML** no formato Netscape, compatível
+  com exports de diversos navegadores.
+- Deduplicação de favoritos e histórico, preservação da visita mais recente e
+  opção de repetir a importação sem criar cópias.
+- Cartão **Importar de outro navegador** em `vnn://settings/`, com descoberta de
+  perfis, seleção, opções de dados e resumo por origem/avisos.
+- Comando **Importar favoritos e histórico de outro navegador** na paleta
+  (`Ctrl+K`), que abre as configurações e leva até o importador.
+- Novas APIs internas validadas por origem (`internal:import-scan`,
+  `internal:import-run`, `internal:import-html`) e comando `open-import`.
+- Testes unitários de parsing, descoberta, SQLite, HTML, importação no estado,
+  IPC do processo principal e interface jsdom; smoke Electron real cobre a
+  importação de favoritos JSON e histórico SQLite de um perfil sintético.
+
+### Limitações conhecidas
+
+- Somente favoritos e histórico são importados. Senhas, cookies, autofill,
+  extensões, sessões abertas e listas de leitura de outros navegadores não são
+  acessados.
+- A estrutura de pastas dos favoritos é achatada nesta versão.
+- A importação por HTML cobre favoritos; histórico vem apenas de perfis locais
+  SQLite suportados.
+- Perfis precisam estar legíveis pelo usuário atual. Bancos bloqueados podem
+  produzir avisos; fechar o navegador de origem e tentar de novo costuma bastar.
+
 ## [0.1.0] — 2026-12-17
 
 Primeiro alpha público, código próprio sob GPL-3.0-or-later.
@@ -40,4 +76,5 @@ Primeiro alpha público, código próprio sob GPL-3.0-or-later.
   executado no CI Linux com Xvfb e passou, assim como lint/testes em Ubuntu e
   Windows e o empacotamento Windows.
 
+[0.1.1]: https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.1
 [0.1.0]: https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0

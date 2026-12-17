@@ -23,6 +23,16 @@ O arquivo é texto legível e **não é criptografado**. Qualquer pessoa ou
 processo com acesso à sua conta do sistema pode lê-lo. Não armazene segredos
 nas notas. O VNN não tem gerenciador de senhas próprio nesta versão.
 
+## Importação de outros navegadores
+
+O importador só lê dados depois que você abre o cartão **Importar de outro
+navegador**, marca um ou mais perfis e confirma. São lidos apenas favoritos e
+histórico; senhas, cookies, preenchimento automático, extensões e sessões não
+são acessados. Bancos SQLite são copiados para uma pasta temporária e removidos
+ao final; o perfil de origem não é alterado. Os dados importados passam a fazer
+parte do seu arquivo local do VNN, nas mesmas condições acima, e não são
+enviados para a rede pelo importador.
+
 ## Rede
 
 - O conteúdo das abas é carregado pelo Chromium/Electron diretamente dos sites

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
 
 // Redirect the bare "electron" import to our minimal in-memory mock before
 // importing the real main process module. Only this test file uses the hook.
@@ -21,6 +22,36 @@ const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vnn-main-test-'));
 process.env.VNN_USER_DATA = path.join(tempRoot, 'profile');
 process.env.VNN_DOWNLOAD_DIR = path.join(tempRoot, 'downloads');
 process.env.VNN_HIDE_WINDOW = '1';
+
+// Perfil sintético do Vivaldi para testar o importador sem tocar em dados reais.
+const importHome = path.join(tempRoot, 'import-home');
+const importProfile = path.join(importHome, '.config', 'vivaldi', 'Default');
+fs.mkdirSync(importProfile, { recursive: true });
+fs.writeFileSync(path.join(importProfile, 'Bookmarks'), JSON.stringify({
+  roots: {
+    bookmark_bar: {
+      children: [
+        { type: 'url', name: 'Importado', url: 'https://vnn-imported.example/', date_added: '13380000000000000' },
+        { type: 'url', name: 'Duplicado existente', url: 'https://example.com/artigo' },
+        { type: 'url', name: 'Perigoso', url: 'javascript:alert(1)' },
+      ],
+    },
+  },
+}));
+{
+  const db = new DatabaseSync(path.join(importProfile, 'History'));
+  db.exec('CREATE TABLE urls (id INTEGER PRIMARY KEY, url TEXT, title TEXT, last_visit_time INTEGER)');
+  const insert = db.prepare('INSERT INTO urls (url, title, last_visit_time) VALUES (?, ?, ?)');
+  const offset = 11644473600000000n;
+  insert.run('https://history-imported.example/', 'Histórico importado', offset + BigInt(Date.parse('2030-01-01T00:00:00.000Z')) * 1000n);
+  insert.run('https://history-imported.example/', 'Histórico importado mais novo', offset + BigInt(Date.parse('2030-02-01T00:00:00.000Z')) * 1000n);
+  insert.run('chrome://history/', 'Interna', offset + BigInt(Date.parse('2030-03-01T00:00:00.000Z')) * 1000n);
+  db.close();
+}
+const importHtmlPath = path.join(tempRoot, 'favoritos.html');
+fs.writeFileSync(importHtmlPath, '<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p><DT><A HREF="https://html-imported.example/" ADD_DATE="1700000000">Do HTML &amp; cia</A></DL>');
+process.env.VNN_IMPORT_HOME = importHome;
+process.env.VNN_IMPORT_PLATFORM = 'linux';
 await import('../src/main/main.js');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -53,7 +84,7 @@ test('processo principal registra IPC, cria views e executa comandos essenciais'
   let state = await getState();
   assert.equal(state.tabs.length, 1);
   assert.equal(state.tabs[0].url, 'vnn://start/');
-  assert.equal(state.app.version, '0.1.0');
+  assert.equal(state.app.version, '0.1.1');
   assert.equal(state.navigation.loaded, true);
   const startView = electron.WebContentsView.instances.find((view) => view.webContents.getURL() === 'vnn://start/');
   assert.ok(startView, 'view da página inicial carregada');
@@ -131,11 +162,13 @@ test('processo principal registra IPC, cria views e executa comandos essenciais'
   assert.equal(activeTabOf(settingsState).url, 'vnn://settings/');
   const settingsView = window.contentView.children.find((view) => view.webContents.getURL() === 'vnn://settings/');
   assert.ok(settingsView);
+  settingsView.webContents._loading = false;
+  settingsView.webContents.emit('did-finish-load');
   // Internal bridge accepts its own trusted sender and broadcasts updates.
   const internalEventAboutSettings = { sender: { id: settingsView.webContents.id, getURL: () => 'vnn://settings/' } };
   const internalState = await electron.ipcHandlers.get('internal:get-state')(internalEventAboutSettings);
   assert.equal(internalState.settings.accent, '#6da9ff');
-  assert.equal(internalState.version, '0.1.0');
+  assert.equal(internalState.version, '0.1.1');
   const changed = await electron.ipcHandlers.get('internal:update-settings')(internalEventAboutSettings, { reduceMotion: true });
   assert.equal(changed.reduceMotion, true);
   assert.ok(settingsView.webContents.sent.some((message) => message.channel === 'internal:state-changed'));
@@ -206,6 +239,46 @@ test('processo principal registra IPC, cria views e executa comandos essenciais'
   assert.equal(persisted.bookmarks.length, 1);
   assert.equal(persisted.stacks[0].name, 'Estudos');
   assert.equal(persisted.settings.accent, '#6da9ff');
+
+  // Importador: descoberta, importação de perfil Chromium e HTML, validação de origem.
+  const importSender = { sender: { id: settingsView.webContents.id, getURL: () => 'vnn://settings/' } };
+  const catalog = await electron.ipcHandlers.get('internal:import-scan')(importSender);
+  assert.equal(catalog.sources.length, 1);
+  assert.equal(catalog.sources[0].browserName, 'Vivaldi');
+  assert.equal(catalog.sources[0].profileName, 'Padrão');
+  assert.equal(catalog.sources[0].hasBookmarks, true);
+  assert.equal(catalog.sources[0].hasHistory, true);
+  assert.equal(catalog.sources[0].profilePath, undefined);
+  const imported = await electron.ipcHandlers.get('internal:import-run')(importSender, {
+    sourceIds: [catalog.sources[0].id], includeBookmarks: true, includeHistory: true,
+  });
+  assert.equal(imported.ok, true);
+  assert.equal(imported.totals.bookmarksAdded, 1);
+  assert.equal(imported.totals.bookmarksSkipped, 1);
+  assert.equal(imported.totals.historyAdded, 1);
+  assert.deepEqual(imported.results[0].warnings, []);
+  state = await getState();
+  assert.equal(state.bookmarks.length, 2);
+  assert.equal(state.bookmarks.some((bookmark) => bookmark.url === 'https://vnn-imported.example/'), true);
+  assert.equal(state.history.some((entry) => entry.url === 'https://history-imported.example/'), true);
+  assert.ok(settingsView.webContents.sent.some((message) => message.channel === 'internal:state-changed'), 'importação transmite estado interno atualizado');
+  await assert.rejects(async () => electron.ipcHandlers.get('internal:import-run')(importSender, { sourceIds: [], includeBookmarks: true, includeHistory: true }), /pelo menos um perfil/i);
+  await assert.rejects(async () => electron.ipcHandlers.get('internal:import-scan')({ sender: { id: 1, getURL: () => 'https://evil.example/' } }), /não autorizada/);
+
+  electron.dialog.openDialogResult = { canceled: false, filePaths: [importHtmlPath] };
+  const htmlResult = await electron.ipcHandlers.get('internal:import-html')(importSender);
+  assert.equal(htmlResult.ok, true);
+  assert.equal(htmlResult.totals.bookmarksAdded, 1);
+  state = await getState();
+  assert.equal(state.bookmarks.length, 3);
+  assert.equal(state.bookmarks.some((bookmark) => bookmark.url === 'https://html-imported.example/'), true);
+  electron.dialog.openDialogResult = { canceled: true, filePaths: [] };
+  assert.deepEqual(await electron.ipcHandlers.get('internal:import-html')(importSender), { ok: false, cancelled: true });
+
+  // O comando da paleta reutiliza a aba de configurações e sinaliza a seção de importação.
+  await invokeUi(window, 'open-import');
+  assert.ok(settingsView.webContents.sent.some((message) => message.channel === 'internal:open-importer'));
+
   electron.app.emit('before-quit');
 
   window._closed = true;
