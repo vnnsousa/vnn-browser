@@ -150,6 +150,26 @@ Para builds offline, defina `VNN_ELECTRON_ZIP_DIR` apontando para a pasta que
 contém `electron-v45.8.1-<plataforma>-<arquitetura>.zip`. O empacotador também
 procura automaticamente no cache local do projeto.
 
+### Publicar no GitHub
+
+O repositório local já vem com commit inicial e a tag `v0.1.0`. Com o
+[GitHub CLI](https://cli.github.com/) autenticado (`gh auth login`), rode:
+
+```powershell
+pwsh ./scripts/publish-github.ps1 -Owner seu-usuario -Visibility public
+```
+
+O script executa lint/testes, cria `seu-usuario/vnn-browser` se ainda não
+existir, configura o remoto `origin` e envia a branch atual. Ele não pede nem
+armazena tokens. Para publicar também a tag e disparar o workflow de release:
+
+```bash
+git push origin v0.1.0
+```
+
+O workflow de release empacota o Windows x64, gera `SHA256SUMS.txt` e anexa os
+arquivos à release. Ele não assina o executável.
+
 ## 🏗️ Como o VNN funciona
 
 O VNN tem três fronteiras bem definidas:
