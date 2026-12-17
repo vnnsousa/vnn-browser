@@ -152,16 +152,31 @@ procura automaticamente no cache local do projeto.
 
 ### Publicar no GitHub
 
-O repositório local já vem com commit inicial e a tag `v0.1.0`. Com o
-[GitHub CLI](https://cli.github.com/) autenticado (`gh auth login`), rode:
+O repositório local já vem com commits e a tag `v0.1.0`. O publicador em
+Node.js aceita credencial de três formas: `GH_TOKEN`, `GITHUB_TOKEN` ou uma
+sessão autenticada do [GitHub CLI](https://cli.github.com/) (`gh auth login`).
+Também é possível reutilizar uma credencial já guardada pelo Git Credential
+Manager.
 
-```powershell
-pwsh ./scripts/publish-github.ps1 -Owner seu-usuario -Visibility public
+```bash
+# opção A: token com permissão para criar repositório e enviar código
+export GITHUB_TOKEN='<seu-token>' # No PowerShell: $env:GITHUB_TOKEN = '<seu-token>'
+node scripts/publish-github.mjs --owner seu-usuario --visibility public --tags
+
+# opção B: com `gh auth login` já feito, o dono é descoberto pela API
+node scripts/publish-github.mjs --visibility public --tags
 ```
 
-O script executa lint/testes, cria `seu-usuario/vnn-browser` se ainda não
-existir, configura o remoto `origin` e envia a branch atual. Ele não pede nem
-armazena tokens. Para publicar também a tag e disparar o workflow de release:
+O script executa lint/testes, cria `seu-usuario/vnn-browser` via API REST se
+ainda não existir, configura o remoto `origin` e envia a branch atual e as
+tags. Ele não grava nem imprime o token; o cabeçalho de autorização do push
+existe apenas no ambiente do processo filho do Git. Sem credencial, ele para
+com instruções de uso e código de saída diferente de zero.
+
+Use `node scripts/publish-github.mjs --help` para ver todas as opções
+(`--repo`, `--visibility`, `--skip-checks`).
+
+Para publicar manualmente a tag depois, caso não use `-PushTags`:
 
 ```bash
 git push origin v0.1.0
