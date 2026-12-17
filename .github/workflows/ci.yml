@@ -69,3 +69,29 @@ jobs:
           name: vnn-browser-windows-x64
           path: release/
           retention-days: 14
+
+  smoke-linux:
+    name: Smoke Electron real (Linux + Xvfb)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências de desenvolvimento
+        run: npm ci --ignore-scripts
+
+      - name: Baixar runtime Electron
+        run: node node_modules/electron/install.js
+
+      - name: Instalar bibliotecas gráficas do Electron
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libxtst6 libatspi2.0-0t64 libsecret-1-0 xdg-utils
+
+      - name: Executar smoke ponta a ponta
+        run: xvfb-run -a npm run smoke -- --no-sandbox --disable-gpu
