@@ -33,6 +33,7 @@ function assert(condition, message) {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const activeTabOf = (snapshot) => snapshot.tabs.find((tab) => tab.id === snapshot.activeTabId);
 
 async function waitFor(check, message, timeout = 15000, interval = 100) {
   const started = Date.now();
@@ -114,7 +115,7 @@ async function run() {
 
   // 1. First-run start page and internal protocol.
   let state = await getState();
-  assert(state.tabs.length === 1 && state.activeTab.url === 'vnn://start/', 'estado inicial abre a página inicial interna');
+  assert(state.tabs.length === 1 && activeTabOf(state).url === 'vnn://start/', 'estado inicial abre a página inicial interna');
   const startView = await waitFor(() => getViews().find((view) => view.webContents.getURL() === 'vnn://start/'), 'WebContentsView da página inicial');
   await waitFor(async () => !startView.webContents.isLoading() && (await startView.webContents.executeJavaScript("document.querySelectorAll('.shortcut-card').length")) === 6, 'página inicial renderiza seis atalhos');
   checks.push('WebContentsView carrega a página inicial via protocolo vnn://');
@@ -128,7 +129,8 @@ async function run() {
   await evalUi("document.querySelector('#omnibox-form').requestSubmit(); true");
   state = await waitFor(async () => {
     const next = await getState();
-    return next.activeTab.url === articleUrl && next.activeTab.title === 'VNN Article — teste local' ? next : null;
+    const active = activeTabOf(next);
+    return active.url === articleUrl && active.title === 'VNN Article — teste local' ? next : null;
   }, 'navegação para o site local', 20000);
   assert(state.tabs.length === 2, 'segunda aba permanece junto da primeira');
   const articleView = await waitFor(() => getViews().find((view) => view.webContents.getURL() === articleUrl), 'WebContentsView do artigo');
@@ -149,7 +151,7 @@ async function run() {
   await evalUi("document.querySelector('#modal-form').requestSubmit(); true");
   await waitFor(async () => (await getState()).stacks.length === 1, 'pilha criada pelo formulário');
   state = await getState();
-  assert(state.stacks[0].name === 'Leitura' && state.activeTab.stackId === state.stacks[0].id, 'aba ativa entra na nova pilha');
+  assert(state.stacks[0].name === 'Leitura' && activeTabOf(state).stackId === state.stacks[0].id, 'aba ativa entra na nova pilha');
   await waitFor(async () => getViews().some((view) => view.getVisible()), 'WebContentsViews reaparecem após o diálogo');
 
   // 5. Side panel opens and shows the bookmark.
@@ -167,7 +169,7 @@ async function run() {
   await evalUi("document.querySelector('#palette-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); true");
   state = await waitFor(async () => {
     const next = await getState();
-    return next.activeTab.url === 'vnn://settings/' ? next : null;
+    return activeTabOf(next).url === 'vnn://settings/' ? next : null;
   }, 'comando abriu a página de configurações', 20000);
   const settingsView = await waitFor(() => getViews().find((view) => view.webContents.getURL() === 'vnn://settings/'), 'WebContentsView das configurações');
   const themeButtons = await waitFor(async () => settingsView.webContents.executeJavaScript("document.querySelectorAll('[data-theme-option]').length"), 'configurações renderizadas');
@@ -182,8 +184,8 @@ async function run() {
 
   // 8. Split view: active settings tab shares the content area with a sibling.
   await clickUi('#btn-split');
-  state = await waitFor(async () => { const next = await getState(); return next.activeTab.tileGroupId ? next : null; }, 'visualização dividida ativada');
-  const grouped = state.tabs.filter((tab) => tab.tileGroupId === state.activeTab.tileGroupId);
+  state = await waitFor(async () => { const next = await getState(); return activeTabOf(next).tileGroupId ? next : null; }, 'visualização dividida ativada');
+  const grouped = state.tabs.filter((tab) => tab.tileGroupId === activeTabOf(state).tileGroupId);
   assert(grouped.length === 2, 'visualização dividida agrupa exatamente duas abas');
   await waitFor(() => getViews().filter((view) => view.getVisible()).length === 2, 'duas WebContentsViews visíveis na divisão');
   const visibleViews = getViews().filter((view) => view.getVisible());
