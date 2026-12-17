@@ -1,0 +1,72 @@
+name: 🐞 Relatar um bug
+description: Algo não funcionou como esperado no VNN Browser.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar! Antes de enviar, remova dados pessoais de capturas,
+        URLs e registros. Para falhas de segurança, **não** use esta issue:
+        siga SECURITY.md e reporte em particular.
+  - type: textarea
+    id: summary
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o comportamento observado e o que você esperava.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abra ...
+        2. Clique em ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do VNN Browser e do Electron
+      placeholder: "0.1.0 · Electron 45.8.1"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Sistema operacional
+      placeholder: "Windows 11, Ubuntu 24.04, macOS 15..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afetada
+      options:
+        - Abas, pilhas ou espaços
+        - Navegação ou omnibox
+        - Painéis de favoritos/histórico/notas/leitura
+        - Downloads
+        - Tela dividida
+        - Aparência ou comandos rápidos
+        - Página inicial ou configurações
+        - Desempenho, acessibilidade ou outro
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Evidências adicionais
+      description: Capturas sem dados privados, passos extras ou registros relevantes. Opcional.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmações
+      options:
+        - label: Removi dados pessoais e segredos desta issue.
+          required: true
+        - label: Não estou relatando uma vulnerabilidade de segurança aqui.
+          required: true

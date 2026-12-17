@@ -1,0 +1,40 @@
+VNN Browser 0.1.0 — alpha / Windows x64
+=======================================
+
+Obrigado por experimentar o VNN Browser!
+
+COMO ABRIR
+----------
+Execute "VNN Browser.exe". Não é necessário instalar Node.js para usar este
+pacote: o runtime Electron/Chromium está incluído. Na primeira execução, o
+navegador cria seus dados em %APPDATA%\VNN Browser\vnn-state.json.
+
+Este executável NÃO É ASSINADO DIGITALMENTE. O Windows SmartScreen pode exibir
+um aviso. Só execute builds obtidos de uma fonte em que você confia; para
+produção, assine o executável e verifique os hashes SHA-256 publicados.
+
+O QUE TESTAR
+------------
+- Ctrl+T abre uma aba; Ctrl+K abre os comandos rápidos.
+- Arraste o mouse até a barra lateral para explorar Favoritos, Espaços de
+  trabalho, Histórico, Notas, Lista de leitura e Downloads.
+- Clique com o botão direito em uma aba para fixar, criar uma pilha ou dividir
+  a tela.
+- Ctrl+, abre as configurações internas do VNN.
+
+CRÉDITOS E INDEPENDÊNCIA
+------------------------
+O VNN Browser é software livre original, inspirado nas ideias de navegação
+pessoal do Vivaldi Browser (https://vivaldi.com/). Vivaldi é uma marca da
+Vivaldi Technologies AS. Este projeto NÃO é afiliado, patrocinado ou endossado
+pela Vivaldi e NÃO inclui código-fonte, binários, ícones, temas ou logotipos
+proprietários dela.
+
+O projeto é um alpha e não é um clone completo do Vivaldi. Consulte o roadmap
+e a matriz de paridade no repositório para saber o que ainda falta.
+
+LICENÇA
+-------
+O código do VNN Browser é distribuído sob GNU GPL v3.0 ou posterior.
+Veja LICENSE, NOTICE e THIRD_PARTY_NOTICES.md em resources\app.asar. O runtime
+Electron/Chromium tem suas próprias licenças, incluídas junto ao pacote.

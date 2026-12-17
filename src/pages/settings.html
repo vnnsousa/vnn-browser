@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configurações — VNN Browser</title>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./internal.css">
+    <script src="./internal-common.js" defer></script>
+    <script src="./settings.js" defer></script>
+  </head>
+  <body class="settings-page">
+    <svg xmlns="http://www.w3.org/2000/svg" style="position:fixed;width:0;height:0;opacity:0" aria-hidden="true">
+      <symbol id="s-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+      <symbol id="s-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+      <symbol id="s-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="s-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol>
+    </svg>
+
+    <main class="settings-shell">
+      <header class="settings-topbar">
+        <a class="back-link" href="./start.html" id="back-home"><svg class="icon icon-sm" aria-hidden="true"><use href="#s-back"></use></svg><span>Voltar à página inicial</span></a>
+        <div class="save-status" id="save-status" role="status">Alterações salvas automaticamente</div>
+      </header>
+
+      <section class="settings-hero">
+        <p class="eyebrow">Configurações</p>
+        <h1>Deixe com a sua cara.</h1>
+        <p>Ajustes simples, salvos neste computador e aplicados na hora em todas as abas do VNN Browser.</p>
+      </section>
+
+      <form class="settings-grid" id="settings-form" novalidate>
+        <section class="setting-card">
+          <header class="setting-card-head">
+            <span class="setting-number">01</span>
+            <div class="setting-card-head-copy">
+              <h2>Aparência</h2>
+              <p>Escolha como o navegador se apresenta para você.</p>
+            </div>
+          </header>
+
+          <div class="setting-group">
+            <span class="settings-label">Tema</span>
+            <div class="segmented" role="group" aria-label="Tema">
+              <button type="button" class="theme-option" data-theme-option="system" aria-pressed="true">
+                <svg class="icon" aria-hidden="true"><use href="#s-monitor"></use></svg>
+                <span class="theme-option-copy"><span class="theme-option-name">Automático</span><span class="theme-option-hint">Segue o sistema</span></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-option="light" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#s-sun"></use></svg>
+                <span class="theme-option-copy"><span class="theme-option-name">Claro</span><span class="theme-option-hint">Leve e quente</span></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-option="dark" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#s-moon"></use></svg>
+                <span class="theme-option-copy"><span class="theme-option-name">Escuro</span><span class="theme-option-hint">Focado e calmo</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="settings-label">Cor de destaque</span>
+            <div class="accent-row" role="group" aria-label="Cor de destaque">
+              <button type="button" class="accent-swatch" data-accent-option="#ff626c" style="--swatch:#ff626c" aria-label="Coral" aria-pressed="true"></button>
+              <button type="button" class="accent-swatch" data-accent-option="#ffb648" style="--swatch:#ffb648" aria-label="Âmbar" aria-pressed="false"></button>
+              <button type="button" class="accent-swatch" data-accent-option="#52d3a2" style="--swatch:#52d3a2" aria-label="Menta" aria-pressed="false"></button>
+              <button type="button" class="accent-swatch" data-accent-option="#6da9ff" style="--swatch:#6da9ff" aria-label="Céu" aria-pressed="false"></button>
+              <button type="button" class="accent-swatch" data-accent-option="#c88cff" style="--swatch:#c88cff" aria-label="Lilás" aria-pressed="false"></button>
+              <span class="accent-name" id="accent-name">Coral</span>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="settings-label" for="display-name">Como podemos te chamar?</label>
+            <input type="text" class="text-input" id="display-name" name="displayName" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Seu nome ou apelido (opcional)">
+          </div>
+        </section>
+
+        <section class="setting-card">
+          <header class="setting-card-head">
+            <span class="setting-number">02</span>
+            <div class="setting-card-head-copy">
+              <h2>Navegação e conforto</h2>
+              <p>O que combina com o seu jeito de usar a web.</p>
+            </div>
+          </header>
+
+          <div class="inline-fields">
+            <div class="setting-group">
+              <label class="settings-label" for="search-engine">Mecanismo de busca padrão</label>
+              <select id="search-engine" class="select-input" name="searchEngine">
+                <option value="duckduckgo">DuckDuckGo</option>
+                <option value="brave">Brave Search</option>
+                <option value="google">Google</option>
+                <option value="bing">Bing</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-group" style="margin-top:16px">
+            <div class="toggle-row">
+              <span class="toggle-copy"><span class="toggle-title" id="toggle-bookmarks-title">Mostrar barra de favoritos</span><span class="toggle-desc">Atalhos para suas páginas salvas ficam visíveis abaixo da barra de endereço.</span></span>
+              <button type="button" class="switch" id="toggle-bookmarks" role="switch" aria-checked="true" aria-labelledby="toggle-bookmarks-title"></button>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-copy"><span class="toggle-title" id="toggle-motion-title">Reduzir animações</span><span class="toggle-desc">Desativa transições e movimentos decorativos na interface.</span></span>
+              <button type="button" class="switch" id="toggle-motion" role="switch" aria-checked="false" aria-labelledby="toggle-motion-title"></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="setting-card">
+          <header class="setting-card-head">
+            <span class="setting-number">03</span>
+            <div class="setting-card-head-copy">
+              <h2>Privacidade e dados locais</h2>
+              <p>O VNN Browser não tem conta, sincronização ou telemetria própria nesta versão.</p>
+            </div>
+          </header>
+          <div class="privacy-grid">
+            <div class="privacy-pill"><strong>No seu computador</strong><span>Histórico, favoritos, notas, espaços e downloads ficam em armazenamento local.</span></div>
+            <div class="privacy-pill"><strong>Sem rastreamento do VNN</strong><span>Não enviamos eventos de uso nem dados de navegação para os desenvolvedores.</span></div>
+            <div class="privacy-pill"><strong>Permissões sob controle</strong><span>Câmera, microfone, localização e notificações são bloqueados por padrão nesta versão.</span></div>
+          </div>
+          <p class="credit-note">As páginas que você visita e os sites usados para busca têm suas próprias políticas de privacidade. VNN Browser é inspirado no <a href="https://vivaldi.com/" target="_blank" rel="noreferrer">Vivaldi Browser</a>, mas é um projeto independente e sem afiliação.</p>
+        </section>
+      </form>
+    </main>
+  </body>
+</html>

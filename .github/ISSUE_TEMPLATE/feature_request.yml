@@ -1,0 +1,52 @@
+name: 💡 Sugerir um recurso
+description: Proponha uma melhoria original e alinhada ao roadmap.
+title: "[Feature]: "
+labels: ["enhancement", "discussion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideias são bem-vindas! Descreva o problema antes da solução e lembre-se:
+        não podemos copiar código ou ativos proprietários do Vivaldi.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema você quer resolver?
+      description: Descreva a situação atual e por que ela incomoda.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solução proposta
+      description: Como você imagina a experiência? Seja específico sobre o comportamento.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+      description: Outras formas de resolver, contornos ou recursos relacionados. Opcional.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área principal
+      options:
+        - Abas, pilhas e espaços
+        - Navegação e privacidade
+        - Notas, favoritos, histórico ou lista de leitura
+        - Aparência e comandos
+        - Acessibilidade
+        - Documentação, comunidade ou build
+        - Outra
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribuição
+      options:
+        - label: Eu gostaria de ajudar a implementar esta ideia.
+          required: false
+        - label: Entendo que o VNN Browser é um alpha independente e não um clone completo do Vivaldi.
+          required: true

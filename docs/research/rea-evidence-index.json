@@ -1,0 +1,217 @@
+{
+  "tool": {
+    "name": "rea-agents",
+    "version": "7.2.0",
+    "interface": "CLI",
+    "mcp_status": "disconnected; CLI used as authorized fallback"
+  },
+  "observed_at": "2026-12-17",
+  "target": {
+    "product": "Vivaldi",
+    "version": "8.3.4191.59",
+    "exe": {
+      "relative_path": "Vivaldi/Application/vivaldi.exe",
+      "bytes": 4253096,
+      "sha256": "24eeec8f223b032d8234027472df5f05a9701882414f443bbf2994286e97fc34",
+      "evidence_ids": [
+        "ev_4f00f3e24149f6af0fd5be1798d83470e02608e506d0afd32efe9e72e144aae0",
+        "ev_b2122ad418b20e8d65917e119c8460e4d64c36864321168ec1a6b5d2127886f9"
+      ],
+      "summary_evidence_id": "ev_5b20e14be61a044fd222b115708f87dd55865dc235c9aee1be668d6abe80f58a"
+    },
+    "dll": {
+      "relative_path": "Vivaldi/Application/8.3.4191.59/vivaldi.dll",
+      "bytes": 324991912,
+      "sha256": "b4fff2f2c39f779c74e3ff748a6249fa9bc380e88804e6d6026f62e6de0812f8"
+    }
+  },
+  "javascript_application": {
+    "path": "Vivaldi/Application/8.3.4191.59/resources/vivaldi",
+    "selected_source_paths": [
+      "prefs_definitions.json",
+      "main.html",
+      "window.html"
+    ],
+    "unselected_files": 179,
+    "evidence_id": "ev_7996ba5517bb620e647169b94b015df187b321f447f7ca29e31dd243c8a21ebc",
+    "stats": {
+      "findings": 2,
+      "invalid_utf8_files": 0,
+      "modules": 0,
+      "nested_asar_containers": 0,
+      "parse_failures": 0,
+      "parsed_javascript_files": 0,
+      "relevant_files": 182,
+      "skipped_javascript_files": 0,
+      "text_bytes_read": 262427,
+      "visited_ast_nodes": 0
+    },
+    "notes": "Inert text analysis only; selected JSON/HTML files are not JavaScript modules, so parsed_javascript_files=0. No runtime claim."
+  },
+  "strings": {
+    "path": "vivaldi.dll",
+    "encoding": "utf-8",
+    "minimum_length": 10,
+    "window_count": 23,
+    "observation_count": 574284,
+    "coverage": {
+      "first_offset": 0,
+      "last_offset_exclusive": 324991912,
+      "contiguous": true
+    },
+    "pages": [
+      {
+        "evidence_id": "ev_81ea422677e1385f8dfc7e69ecc913fcd8b5e72cbc2fb4b5e4405e1a038f4f9b",
+        "offset": 0,
+        "length": 28000000,
+        "count": 27315
+      },
+      {
+        "evidence_id": "ev_5ec67cfc22f7e3d74b4898f893722eb9e75ff5d72730c1f73e302cd0a88650d0",
+        "offset": 28000000,
+        "length": 28000000,
+        "count": 25220
+      },
+      {
+        "evidence_id": "ev_134e65a00a85619ced991be4894593a251796dd6c94a0036074d5a8226a6e306",
+        "offset": 56000000,
+        "length": 28000000,
+        "count": 25395
+      },
+      {
+        "evidence_id": "ev_218496bd0c07eb915b83da9818f0f61ab9b1b635fd3e8094e59440295f855219",
+        "offset": 84000000,
+        "length": 28000000,
+        "count": 18131
+      },
+      {
+        "evidence_id": "ev_0fba73028c4bf9e5b8a2766fe6d290b641d9cb822420aa1213afd0da247440a1",
+        "offset": 112000000,
+        "length": 28000000,
+        "count": 25733
+      },
+      {
+        "evidence_id": "ev_ac641d189662a08ac6c81eced58bafaad8dce6d04e4d7fc143a8c017747426aa",
+        "offset": 140000000,
+        "length": 22000000,
+        "count": 31278
+      },
+      {
+        "evidence_id": "ev_8b4594359ae11d97e8be41cc2bdd3b19c00ea3129b1be368248d58e1328a6120",
+        "offset": 162000000,
+        "length": 22000000,
+        "count": 30791
+      },
+      {
+        "evidence_id": "ev_af41bde6454debe38716327ce6ed3365e3c154ec57765443f4f625bf5743d87b",
+        "offset": 184000000,
+        "length": 22000000,
+        "count": 28445
+      },
+      {
+        "evidence_id": "ev_ff42bb929ec1e2a1ed9d7eed57681700bb9e03db656946973d46069af93f2042",
+        "offset": 206000000,
+        "length": 22000000,
+        "count": 29416
+      },
+      {
+        "evidence_id": "ev_81ff1a6827d6e73c4ca39b02149c7e8acf2d4790ba45d925cbc596ea03eb6013",
+        "offset": 228000000,
+        "length": 22000000,
+        "count": 25586
+      },
+      {
+        "evidence_id": "ev_df312c6bcba7e59973ac0210b5d1b2fdbe3366e9a80fb01cbb7111889e047495",
+        "offset": 250000000,
+        "length": 22000000,
+        "count": 22764
+      },
+      {
+        "evidence_id": "ev_9520adc89510bb60a570587b0623d3009c11a13c60ed73acf1fcd56334cd9b7e",
+        "offset": 272000000,
+        "length": 16000000,
+        "count": 29864
+      },
+      {
+        "evidence_id": "ev_57c7008fbce5c198ec73c13c111939bc30c1fea91f27cd634d8a2bc91a2efb21",
+        "offset": 288000000,
+        "length": 2345288,
+        "count": 32768
+      },
+      {
+        "evidence_id": "ev_077a4fb86dbb6ee220a05556127de5a7e17145f89dc0461743a29eeb289bfd81",
+        "offset": 290345288,
+        "length": 2768528,
+        "count": 32768
+      },
+      {
+        "evidence_id": "ev_aa123b70296bef8d29c799e6360da8bbc250ca581316c4f4f2e18c0402637e8c",
+        "offset": 293113816,
+        "length": 3581496,
+        "count": 32768
+      },
+      {
+        "evidence_id": "ev_544c054284270e382c1fc5935998e507f22d486d2a5e255dfcc6ca90de9fe7b5",
+        "offset": 296695312,
+        "length": 2732728,
+        "count": 32768
+      },
+      {
+        "evidence_id": "ev_86347cdebf9cdb93415d21d2655d2a99dd7f9a8feb7f74f75ac9aff920ed8478",
+        "offset": 299428040,
+        "length": 4000000,
+        "count": 27350
+      },
+      {
+        "evidence_id": "ev_61ab92d419efbb6aedcc9bf23f52977580802cb8ab8ad7c684d0133990e190fd",
+        "offset": 303428040,
+        "length": 2908075,
+        "count": 32768
+      },
+      {
+        "evidence_id": "ev_d4e9a6233e5ecc1baf6465351517424f50daec68585c16cb26b279b90e3b3093",
+        "offset": 306336115,
+        "length": 3745213,
+        "count": 32768
+      },
+      {
+        "evidence_id": "ev_8fb4a9e2b03c4915bc60997a66967f6a451de42838682cc0ffe684d108efe588",
+        "offset": 310081328,
+        "length": 4000000,
+        "count": 28047
+      },
+      {
+        "evidence_id": "ev_bf43235a925deed825509750e633e1aff6adf3b9e2a66068a9404a3dd9bff32e",
+        "offset": 314081328,
+        "length": 4000000,
+        "count": 2228
+      },
+      {
+        "evidence_id": "ev_32fccd19e61908e57f1fa128fed4b060420e49e7673ee4020c821afb446a7a56",
+        "offset": 318081328,
+        "length": 4000000,
+        "count": 22
+      },
+      {
+        "evidence_id": "ev_430f3634baacc123bc0d4835e2018fdf4ff94463bf8a634689e8ba3d34b38c46",
+        "offset": 322081328,
+        "length": 2910584,
+        "count": 91
+      }
+    ],
+    "limitations": [
+      "printable runs only; not parsed resource structure",
+      "UTF-8 only; min length 10",
+      "long strings truncated at 256 characters by REA view",
+      "includes Chromium and other library strings; counts are not unique UI labels"
+    ]
+  },
+  "runtime_attempt": {
+    "operation": "capture-browser-scenario",
+    "browser": "Vivaldi 8.3.4191.59",
+    "mode": "headless launch with owned temp profile",
+    "result": "not completed: spawn EPERM in host sandbox before browser startup",
+    "retry": "same result with REA_BROWSER_NO_SANDBOX=true per remediation; not retried further",
+    "evidence": "no successful runtime Evidence produced; no runtime observations claimed"
+  }
+}

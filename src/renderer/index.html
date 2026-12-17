@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VNN Browser</title>
+    <link rel="icon" href="../pages/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <aside class="rail" aria-label="Navegação principal">
+        <div class="rail-brand" title="VNN Browser">
+          <img src="../pages/logo.svg" alt="VNN Browser" width="38" height="38">
+        </div>
+
+        <nav class="rail-nav" aria-label="Painéis do navegador">
+          <button type="button" class="rail-btn is-active" id="btn-tabs" aria-label="Mostrar ou ocultar abas" aria-pressed="true" title="Abas">
+            <svg class="icon" aria-hidden="true"><use href="#i-panel-left"></use></svg>
+          </button>
+          <div class="rail-separator" role="separator"></div>
+          <button type="button" class="rail-btn" data-panel="bookmarks" aria-label="Favoritos" aria-pressed="false" title="Favoritos (Ctrl+B)">
+            <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+          </button>
+          <button type="button" class="rail-btn" data-panel="workspaces" aria-label="Espaços de trabalho" aria-pressed="false" title="Espaços de trabalho">
+            <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+          </button>
+          <button type="button" class="rail-btn" data-panel="history" aria-label="Histórico" aria-pressed="false" title="Histórico (Ctrl+H)">
+            <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+          </button>
+          <button type="button" class="rail-btn" data-panel="notes" aria-label="Notas" aria-pressed="false" title="Notas">
+            <svg class="icon" aria-hidden="true"><use href="#i-notes"></use></svg>
+          </button>
+          <button type="button" class="rail-btn" data-panel="reading" aria-label="Lista de leitura" aria-pressed="false" title="Lista de leitura">
+            <svg class="icon" aria-hidden="true"><use href="#i-reading"></use></svg>
+          </button>
+          <button type="button" class="rail-btn" data-panel="downloads" aria-label="Downloads" aria-pressed="false" title="Downloads (Ctrl+J)">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+          </button>
+        </nav>
+
+        <div class="rail-spacer"></div>
+
+        <div class="rail-footer">
+          <button type="button" class="rail-btn" id="btn-theme" aria-label="Alternar tema" title="Alternar tema">
+            <svg class="icon" id="theme-icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+          </button>
+          <button type="button" class="rail-btn" id="btn-settings" aria-label="Configurações" title="Configurações (Ctrl+,)">
+            <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          </button>
+          <button type="button" class="rail-btn" id="btn-about" aria-label="Sobre o VNN Browser" title="Sobre o VNN Browser">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          </button>
+        </div>
+      </aside>
+
+      <aside class="tab-dock" id="tab-dock" aria-label="Abas do espaço de trabalho atual">
+        <header class="workspace-head">
+          <p class="eyebrow">Espaço de trabalho</p>
+          <div class="workspace-picker">
+            <span class="workspace-dot" id="workspace-dot" aria-hidden="true"></span>
+            <select id="workspace-select" class="workspace-select" aria-label="Espaço de trabalho ativo"></select>
+            <svg class="icon icon-sm workspace-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </div>
+          <div class="workspace-meta">
+            <span id="tab-summary">1 aba</span>
+            <div class="workspace-meta-actions">
+              <button type="button" class="mini-icon-btn" id="btn-new-workspace" aria-label="Novo espaço de trabalho" title="Novo espaço de trabalho">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+              </button>
+              <button type="button" class="mini-icon-btn" id="btn-collapse-dock" aria-label="Recolher abas" title="Recolher abas">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-panel-left"></use></svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="tab-list" id="tab-list" role="tablist" aria-label="Abas abertas"></div>
+
+        <footer class="tab-dock-footer">
+          <button type="button" class="new-tab-btn" id="btn-new-tab" title="Nova aba (Ctrl+T)">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            <span>Nova aba</span>
+            <kbd>Ctrl T</kbd>
+          </button>
+          <div class="dock-tools">
+            <button type="button" class="dock-tool" id="btn-new-stack" title="Agrupar a aba atual em uma pilha">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-stack"></use></svg>
+              <span>Nova pilha</span>
+            </button>
+            <button type="button" class="dock-tool" id="btn-split" title="Dividir a tela com outra aba" aria-pressed="false">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-split"></use></svg>
+              <span id="split-label">Dividir tela</span>
+            </button>
+          </div>
+        </footer>
+      </aside>
+
+      <aside class="panel-dock" id="panel-dock" aria-label="Painel lateral" hidden>
+        <header class="panel-head">
+          <div>
+            <p class="eyebrow">Painel</p>
+            <h2 id="panel-title">Favoritos</h2>
+          </div>
+          <button type="button" class="icon-btn" id="btn-close-panel" aria-label="Fechar painel" title="Fechar painel">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <div class="panel-body" id="panel-body"></div>
+      </aside>
+
+      <main class="workspace">
+        <header class="browser-chrome" id="browser-chrome">
+          <div class="titlebar">
+            <div class="titlebar-context">
+              <span class="titlebar-pill"></span>
+              <span id="titlebar-label">VNN Browser</span>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="nav-group" role="group" aria-label="Navegação">
+              <button type="button" class="icon-btn" id="btn-back" aria-label="Voltar" title="Voltar (Alt+←)" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-forward" aria-label="Avançar" title="Avançar (Alt+→)" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-forward"></use></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-reload" aria-label="Recarregar" title="Recarregar (Ctrl+R)">
+                <svg class="icon" id="reload-icon" aria-hidden="true"><use href="#i-reload"></use></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-home" aria-label="Página inicial" title="Página inicial">
+                <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+              </button>
+            </div>
+            <form id="omnibox-form" class="omnibox-form" role="search" autocomplete="off">
+              <span id="site-icon" class="site-icon" aria-hidden="true">
+                <svg class="icon icon-sm"><use id="site-icon-use" href="#i-globe"></use></svg>
+              </span>
+              <input type="text" id="omnibox" class="omnibox-input" name="omnibox" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Pesquisar ou digitar endereço" placeholder="Pesquisar ou digitar endereço">
+              <span class="omnibox-hint" id="omnibox-hint" aria-hidden="true">Digite para pesquisar</span>
+            </form>
+            <div class="toolbar-actions">
+              <button type="button" class="icon-btn" id="btn-bookmark" aria-label="Adicionar aos favoritos" aria-pressed="false" title="Adicionar aos favoritos (Ctrl+D)">
+                <svg class="icon" aria-hidden="true"><use id="bookmark-icon-use" href="#i-star"></use></svg>
+              </button>
+              <button type="button" class="icon-btn icon-btn-accent" id="btn-commands" aria-label="Abrir comandos rápidos" title="Comandos rápidos (Ctrl+K)">
+                <svg class="icon" aria-hidden="true"><use href="#i-command"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="bookmarks-bar" id="bookmarks-bar">
+            <div class="bookmarks-bar-items" id="bookmarks-bar-items"></div>
+          </div>
+        </header>
+        <div class="content-host" id="content-host" aria-label="Conteúdo da aba"></div>
+      </main>
+    </div>
+
+    <div id="palette-root"></div>
+    <div id="modal-root"></div>
+    <div id="context-menu-root"></div>
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+    <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+      <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+      <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 6.7"/><path d="M20 4v6h-6"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.3 6.4 20.3l1.1-6.3L2.9 9.6l6.3-.9L12 3z"/></symbol>
+      <symbol id="i-star-filled" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.3 6.4 20.3l1.1-6.3L2.9 9.6l6.3-.9L12 3z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 14v7"/></symbol>
+      <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></symbol>
+      <symbol id="i-command" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3z"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v5h5"/><path d="M8 12h8M8 16h6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></symbol>
+      <symbol id="i-reading" viewBox="0 0 24 24"><path d="M12 6C10 4.4 7 4 3 5v14c4-1 7-.6 9 1 2-1.6 5-2 9-1V5c-4-1-7-.6-9 1z"/><path d="M12 6v14"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></symbol>
+      <symbol id="i-stack" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1.5"/><rect x="6" y="10" width="12" height="4" rx="1.5"/><rect x="8" y="15.5" width="8" height="3.5" rx="1.2"/></symbol>
+      <symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.3 2.3 4.7-4.7"/></symbol>
+      <symbol id="i-globe-small" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9"/><path d="M10 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-unpin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 14v7"/><path d="M3 3l18 18"/></symbol>
+    </svg>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

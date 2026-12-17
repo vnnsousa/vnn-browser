@@ -1,0 +1,35 @@
+# Dependências e caches
+node_modules/
+.npm-cache/
+.electron-test/
+.rea-tools/
+
+# Evidências locais da investigação REA (podem conter dados proprietários)
+.rea-evidence/
+*.rea.json
+
+# Builds e artefatos
+dist/
+release/
+coverage/
+*.log
+*.tmp
+
+# Perfis e dados locais de teste
+.tmp-profile/
+.visual-profile/
+tests/.tmp*/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+.env
+.env.*
+!.env.example
+
+# Estado local do navegador
+vnn-state.json

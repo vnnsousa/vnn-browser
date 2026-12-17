@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="VNN Browser">
+  <defs>
+    <linearGradient id="vnn-bg" x1="64" y1="40" x2="452" y2="474" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff4f78"/>
+      <stop offset="0.52" stop-color="#e54b9b"/>
+      <stop offset="1" stop-color="#785cff"/>
+    </linearGradient>
+    <radialGradient id="vnn-glow" cx="0" cy="0" r="1" gradientTransform="translate(140 70) rotate(48) scale(290 220)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="vnn-shadow" x="70" y="110" width="380" height="330" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#4a123f" flood-opacity=".36"/>
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="118" fill="url(#vnn-bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="118" fill="url(#vnn-glow)"/>
+  <rect x="31" y="31" width="450" height="450" rx="111" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+  <g filter="url(#vnn-shadow)">
+    <path d="M142 159L256 365L370 159" fill="none" stroke="#fff" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M149 136L256 186" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="18" stroke-linecap="round"/>
+  <path d="M391 88C394 107 402 115 421 118C402 121 394 129 391 148C388 129 380 121 361 118C380 115 388 107 391 88Z" fill="#ffe59a"/>
+  <circle cx="113" cy="381" r="15" fill="#fff" fill-opacity=".28"/>
+  <circle cx="401" cy="331" r="9" fill="#fff" fill-opacity=".22"/>
+</svg>

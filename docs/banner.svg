@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="VNN Browser — seu navegador, do seu jeito, de código aberto">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b0d14"/>
+      <stop offset=".52" stop-color="#10121d"/>
+      <stop offset="1" stop-color="#1a1020"/>
+    </linearGradient>
+    <radialGradient id="glow-a" cx="0" cy="0" r="1" gradientTransform="translate(1090 60) rotate(130) scale(500 390)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff4d79" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#ff4d79" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-b" cx="0" cy="0" r="1" gradientTransform="translate(80 390) rotate(-34) scale(490 310)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#785cff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#785cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="64" y1="40" x2="452" y2="474" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff4f78"/>
+      <stop offset=".52" stop-color="#e54b9b"/>
+      <stop offset="1" stop-color="#785cff"/>
+    </linearGradient>
+    <linearGradient id="tab-active" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5e7c" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#ff5e7c" stop-opacity=".06"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <rect width="1280" height="420" fill="url(#glow-a)"/>
+  <rect width="1280" height="420" fill="url(#glow-b)"/>
+  <g opacity=".07" stroke="#fff" stroke-width="1">
+    <path d="M0 70H1280M0 140H1280M0 210H1280M0 280H1280M0 350H1280"/>
+    <path d="M80 0V420M180 0V420M280 0V420M380 0V420M480 0V420M580 0V420M680 0V420M780 0V420M880 0V420M980 0V420M1080 0V420M1180 0V420"/>
+  </g>
+
+  <!-- Brand mark, original geometry from assets/icon.svg -->
+  <g transform="translate(56 48) scale(.1836)" filter="url(#soft)" opacity=".4">
+    <rect x="24" y="24" width="464" height="464" rx="118" fill="#ff4f78"/>
+  </g>
+  <g transform="translate(56 48) scale(.1836)">
+    <rect x="24" y="24" width="464" height="464" rx="118" fill="url(#mark)"/>
+    <rect x="31" y="31" width="450" height="450" rx="111" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4"/>
+    <path d="M142 159L256 365L370 159" fill="none" stroke="#fff" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M391 88C394 107 402 115 421 118C402 121 394 129 391 148C388 129 380 121 361 118C380 115 388 107 391 88Z" fill="#ffe59a"/>
+    <circle cx="113" cy="381" r="15" fill="#fff" fill-opacity=".28"/>
+    <circle cx="401" cy="331" r="9" fill="#fff" fill-opacity=".22"/>
+  </g>
+
+  <text x="58" y="196" fill="#ff8a9b" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3.2">OPEN SOURCE • DESKTOP BROWSER</text>
+  <text x="55" y="266" fill="#fffafb" font-family="Segoe UI Variable Display, Segoe UI, Inter, Arial, sans-serif" font-size="70" font-weight="750" letter-spacing="-3">VNN Browser</text>
+  <text x="60" y="311" fill="#c1b8c8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="23" font-weight="450">Seu navegador. Do seu jeito. <tspan fill="#ff8a9b" font-weight="650">De código aberto.</tspan></text>
+
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">
+    <rect x="60" y="343" width="144" height="32" rx="16" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".12"/>
+    <text x="82" y="364" fill="#d8d0df">Abas verticais</text>
+    <rect x="216" y="343" width="150" height="32" rx="16" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".12"/>
+    <text x="240" y="364" fill="#d8d0df">Espaços de trabalho</text>
+    <rect x="378" y="343" width="70" height="32" rx="16" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".12"/>
+    <text x="398" y="364" fill="#d8d0df">Notas</text>
+    <rect x="460" y="343" width="104" height="32" rx="16" fill="#ff5e7c" fill-opacity=".16" stroke="#ff7c91" stroke-opacity=".28"/>
+    <text x="480" y="364" fill="#ff9daa">GPL-3.0</text>
+  </g>
+
+  <!-- Original abstract illustration of the three-pane interface -->
+  <g transform="translate(812 58)">
+    <rect x="0" y="0" width="410" height="304" rx="23" fill="#fff" fill-opacity=".035" stroke="#fff" stroke-opacity=".13"/>
+    <rect x="0" y="0" width="410" height="37" rx="23" fill="#101218"/>
+    <rect x="0" y="24" width="410" height="13" fill="#101218"/>
+    <circle cx="21" cy="19" r="4" fill="#ff5e7c"/>
+    <circle cx="36" cy="19" r="4" fill="#ffb648" fill-opacity=".7"/>
+    <circle cx="51" cy="19" r="4" fill="#52d3a2" fill-opacity=".6"/>
+    <rect x="308" y="13" width="30" height="11" rx="5" fill="#fff" fill-opacity=".08"/>
+    <rect x="344" y="13" width="30" height="11" rx="5" fill="#fff" fill-opacity=".08"/>
+
+    <!-- rail -->
+    <rect x="1" y="37" width="41" height="266" fill="#11141c"/>
+    <rect x="10" y="51" width="23" height="23" rx="7" fill="#ff5e7c"/>
+    <path d="M17 57l5 11 5-11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#fff" fill-opacity=".16">
+      <rect x="14" y="93" width="16" height="16" rx="5"/><rect x="14" y="119" width="16" height="16" rx="5"/>
+      <rect x="14" y="145" width="16" height="16" rx="5"/><rect x="14" y="171" width="16" height="16" rx="5"/>
+      <rect x="14" y="197" width="16" height="16" rx="5"/><rect x="14" y="264" width="16" height="16" rx="5"/>
+    </g>
+    <rect x="19" y="93" width="3" height="16" rx="1.5" fill="#ff5e7c"/>
+
+    <!-- vertical tabs -->
+    <rect x="42" y="37" width="118" height="266" fill="#141823"/>
+    <text x="53" y="58" fill="#7b849a" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" letter-spacing="1.4">ESPAÇO DE TRABALHO</text>
+    <circle cx="57" cy="76" r="4" fill="#ff5e7c"/>
+    <text x="67" y="79" fill="#fffafb" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Pessoal</text>
+    <path d="M145 74l4 4 4-4" fill="none" stroke="#8b92a7" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="54" y="98" fill="#727b90" font-family="Segoe UI, Arial, sans-serif" font-size="7">3 abas · 1 fixada</text>
+
+    <rect x="49" y="115" width="102" height="37" rx="9" fill="url(#tab-active)" stroke="#ff6e88" stroke-opacity=".28"/>
+    <rect x="57" y="124" width="18" height="18" rx="5" fill="#ff5e7c" fill-opacity=".22"/>
+    <circle cx="66" cy="133" r="4" fill="#ff7c91"/>
+    <rect x="81" y="125" width="48" height="5" rx="2.5" fill="#f6e9ed" fill-opacity=".8"/>
+    <rect x="81" y="135" width="32" height="4" rx="2" fill="#fff" fill-opacity=".22"/>
+    <rect x="49" y="158" width="102" height="34" rx="9" fill="#fff" fill-opacity=".035"/>
+    <rect x="57" y="166" width="18" height="18" rx="5" fill="#6da9ff" fill-opacity=".22"/>
+    <circle cx="66" cy="175" r="4" fill="#6da9ff"/>
+    <rect x="81" y="168" width="44" height="5" rx="2.5" fill="#fff" fill-opacity=".42"/>
+    <rect x="81" y="178" width="28" height="4" rx="2" fill="#fff" fill-opacity=".15"/>
+    <rect x="49" y="200" width="102" height="34" rx="9" fill="#fff" fill-opacity=".035"/>
+    <rect x="57" y="208" width="18" height="18" rx="5" fill="#52d3a2" fill-opacity=".2"/>
+    <circle cx="66" cy="217" r="4" fill="#52d3a2"/>
+    <rect x="81" y="210" width="52" height="5" rx="2.5" fill="#fff" fill-opacity=".42"/>
+    <rect x="81" y="220" width="35" height="4" rx="2" fill="#fff" fill-opacity=".15"/>
+    <rect x="56" y="273" width="88" height="20" rx="7" fill="#ff5e7c"/>
+    <rect x="65" y="281" width="48" height="4" rx="2" fill="#1d1118" fill-opacity=".72"/>
+
+    <!-- page area -->
+    <rect x="160" y="37" width="250" height="266" fill="#0d0f15"/>
+    <rect x="172" y="53" width="221" height="24" rx="8" fill="#1b2130"/>
+    <rect x="185" y="62" width="115" height="5" rx="2.5" fill="#fff" fill-opacity=".24"/>
+    <circle cx="379" cy="65" r="5" fill="#ff5e7c" fill-opacity=".8"/>
+
+    <circle cx="324" cy="121" r="62" fill="#ff5e7c" fill-opacity=".07" filter="url(#soft)"/>
+    <text x="176" y="128" fill="#ff8195" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" letter-spacing="1.2">BOA TARDE</text>
+    <text x="176" y="153" fill="#fffafb" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="750" letter-spacing="-.8">Para onde vamos?</text>
+    <rect x="176" y="166" width="170" height="5" rx="2.5" fill="#fff" fill-opacity=".18"/>
+    <rect x="176" y="187" width="234" height="31" rx="10" fill="#191f2d" stroke="#fff" stroke-opacity=".1"/>
+    <circle cx="192" cy="202" r="5" fill="none" stroke="#ff7c91" stroke-width="1.8"/>
+    <path d="M196 206l5 5" stroke="#ff7c91" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="207" y="200" width="92" height="5" rx="2.5" fill="#fff" fill-opacity=".18"/>
+    <rect x="366" y="193" width="36" height="19" rx="6" fill="#ff5e7c"/>
+
+    <g>
+      <rect x="176" y="235" width="69" height="45" rx="10" fill="#181e2b" stroke="#fff" stroke-opacity=".08"/>
+      <rect x="185" y="245" width="20" height="20" rx="6" fill="#8aa4ff" fill-opacity=".2"/><circle cx="195" cy="255" r="4" fill="#8aa4ff"/>
+      <rect x="185" y="269" width="40" height="4" rx="2" fill="#fff" fill-opacity=".33"/>
+      <rect x="252" y="235" width="69" height="45" rx="10" fill="#181e2b" stroke="#fff" stroke-opacity=".08"/>
+      <rect x="261" y="245" width="20" height="20" rx="6" fill="#52d3a2" fill-opacity=".2"/><circle cx="271" cy="255" r="4" fill="#52d3a2"/>
+      <rect x="261" y="269" width="40" height="4" rx="2" fill="#fff" fill-opacity=".33"/>
+      <rect x="328" y="235" width="69" height="45" rx="10" fill="#181e2b" stroke="#fff" stroke-opacity=".08"/>
+      <rect x="337" y="245" width="20" height="20" rx="6" fill="#ffb648" fill-opacity=".2"/><circle cx="347" cy="255" r="4" fill="#ffb648"/>
+      <rect x="337" y="269" width="40" height="4" rx="2" fill="#fff" fill-opacity=".33"/>
+    </g>
+    <rect x="176" y="289" width="170" height="4" rx="2" fill="#fff" fill-opacity=".1"/>
+  </g>
+  <g transform="translate(900 338) rotate(-3)">
+    <rect x="0" y="0" width="209" height="42" rx="13" fill="#151925" stroke="#ffffff" stroke-opacity=".15"/>
+    <circle cx="23" cy="21" r="10" fill="#ff5e7c" fill-opacity=".18"/>
+    <path d="M18 21l4 4 6-8" fill="none" stroke="#ff8a9b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="42" y="25" fill="#e9dfe8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Página adicionada aos favoritos</text>
+  </g>
+</svg>

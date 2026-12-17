@@ -1,0 +1,34 @@
+{
+  "name": "vnn-browser",
+  "productName": "VNN Browser",
+  "version": "0.1.0",
+  "description": "Um navegador desktop open source, pessoal e altamente configurável, inspirado no Vivaldi.",
+  "main": "src/main/main.js",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "VNN Browser Contributors",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "postinstall": "node node_modules/electron/install.js",
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "lint": "node scripts/lint.mjs",
+    "check": "npm run lint && npm test",
+    "smoke": "electron scripts/e2e.mjs",
+    "package:win": "node scripts/package.mjs win32",
+    "package:linux": "node scripts/package.mjs linux",
+    "package:mac": "node scripts/package.mjs darwin",
+    "icons": "python scripts/make_icons.py"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "acorn": "^8.15.0",
+    "electron": "45.8.1",
+    "acorn": "8.15.0",
+    "jsdom": "28.1.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

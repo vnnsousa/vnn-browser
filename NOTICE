@@ -1,0 +1,31 @@
+VNN Browser
+===========
+
+Copyright (c) 2026 VNN Browser Contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+
+Independence and inspiration
+----------------------------
+
+VNN Browser is an original, independent open-source project. Its interface and
+feature direction are inspired by the personal, highly customizable browsing
+experience popularized by Vivaldi Browser. Vivaldi is a trademark of Vivaldi
+Technologies AS. VNN Browser is not affiliated with, sponsored by, or endorsed
+by Vivaldi Technologies AS.
+
+No Vivaldi proprietary source code, binaries, icons, themes, logos, or other
+proprietary assets are included in this repository or its builds. The Vivaldi
+application was studied only as a behavioral and product reference. VNN Browser
+uses the separate, open-source Electron and Chromium runtimes under their own
+licenses; see THIRD_PARTY_NOTICES.md.

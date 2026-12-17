@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nova guia — VNN Browser</title>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./internal.css">
+    <script src="./internal-common.js" defer></script>
+    <script src="./start.js" defer></script>
+  </head>
+  <body class="start-page">
+    <svg xmlns="http://www.w3.org/2000/svg" style="position:fixed;width:0;height:0;opacity:0" aria-hidden="true">
+      <symbol id="s-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></symbol>
+      <symbol id="s-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="s-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+      <symbol id="s-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.3 2.3 4.7-4.7"/></symbol>
+      <symbol id="s-layers" viewBox="0 0 24 24"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></symbol>
+      <symbol id="s-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+    </svg>
+
+    <main class="start-shell">
+      <header class="start-topbar">
+        <a class="brand-lockup" href="./" aria-label="VNN Browser — página inicial">
+          <img src="./logo.svg" alt="" width="32" height="32">
+          <span class="brand-wordmark">VNN <span>Browser</span></span>
+        </a>
+        <div class="today-pill"><span class="today-dot"></span><span id="today-label">Sua central de navegação</span></div>
+      </header>
+
+      <section class="hero">
+        <p class="hero-kicker" id="greeting-line">Boa tarde</p>
+        <h1 id="hero-title">Para onde <em>vamos?</em></h1>
+        <p class="hero-sub">Um ponto de partida calmo para o seu dia online. Pesquise, abra um favorito ou simplesmente comece a digitar.</p>
+        <form class="hero-search" id="search-form" autocomplete="off" role="search">
+          <svg class="icon" aria-hidden="true"><use href="#s-search"></use></svg>
+          <input id="search-input" type="text" name="q" placeholder="Pesquise ou digite um endereço" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Pesquisar ou digitar um endereço">
+          <button type="submit"><span>Pesquisar</span><svg class="icon icon-sm" aria-hidden="true"><use href="#s-arrow"></use></svg></button>
+        </form>
+        <p class="engine-note">Suas buscas usam <strong id="engine-name">DuckDuckGo</strong> · você pode trocar nas configurações</p>
+      </section>
+
+      <section class="start-section" aria-labelledby="shortcuts-title">
+        <header class="section-heading">
+          <h2 id="shortcuts-title">Acesso rápido</h2>
+          <span>lugares que combinam com o seu ritmo</span>
+        </header>
+        <div class="shortcut-grid" id="shortcut-grid"></div>
+      </section>
+
+      <section class="start-columns">
+        <div class="principles" aria-label="O que torna o VNN diferente">
+          <article class="principle">
+            <span class="principle-icon"><svg class="icon" aria-hidden="true"><use href="#s-shield"></use></svg></span>
+            <h3>Seu espaço, suas regras</h3>
+            <p>Organize abas, notas e favoritos do seu jeito, sem conta e sem pressa.</p>
+          </article>
+          <article class="principle">
+            <span class="principle-icon"><svg class="icon" aria-hidden="true"><use href="#s-layers"></use></svg></span>
+            <h3>Tudo no seu contexto</h3>
+            <p>Espaços de trabalho e pilhas ajudam a alternar entre assuntos sem se perder.</p>
+          </article>
+          <article class="principle">
+            <span class="principle-icon"><svg class="icon" aria-hidden="true"><use href="#s-code"></use></svg></span>
+            <h3>Aberto por padrão</h3>
+            <p>Código sob GPL-3.0 e crédito às ideias que inspiram o projeto.</p>
+          </article>
+        </div>
+        <aside class="recent-card" aria-label="Páginas recentes">
+          <h3>Continuar de onde parou</h3>
+          <div id="recent-list"></div>
+        </aside>
+      </section>
+
+      <footer class="start-footer">
+        <p>VNN Browser é um projeto independente e open source, inspirado nas ideias de navegação pessoal do <a href="https://vivaldi.com/" target="_blank" rel="noreferrer">Vivaldi Browser</a>. Não é afiliado nem endossado pela Vivaldi e não inclui código ou ativos proprietários dela.</p>
+        <span class="footer-mark">feito com cuidado e software livre</span>
+      </footer>
+    </main>
+  </body>
+</html>

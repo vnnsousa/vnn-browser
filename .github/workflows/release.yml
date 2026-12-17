@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validar e publicar build Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --ignore-scripts
+
+      - name: Validar
+        run: |
+          npm run lint
+          npm test
+
+      - name: Baixar runtime Electron
+        run: node node_modules/electron/install.js
+
+      - name: Empacotar Windows x64
+        run: npm run package:win
+
+      - name: Criar ZIP e SHA-256
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $source = "dist\VNN Browser-win32-x64"
+          $zip = "release\VNN-Browser-${{ github.ref_name }}-win32-x64.zip"
+          Compress-Archive -Path "$source\*" -DestinationPath $zip
+          $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          "$hash  $(Split-Path $zip -Leaf)" | Set-Content release\SHA256SUMS.txt
+
+      - name: Publicar release no GitHub
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" release\*.zip release\SHA256SUMS.txt --generate-notes --title "VNN Browser ${{ github.ref_name }}"
+
+      # Este workflow não assina o executável. Para distribuição pública ampla,
+      # configure code signing e notarização antes de promover a release.
