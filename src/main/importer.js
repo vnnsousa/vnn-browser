@@ -388,14 +388,17 @@ function makeFirefoxSources(platform, env, homeDir, fsImpl) {
 export function discoverImportSources({
   platform = process.env.VNN_IMPORT_PLATFORM || process.platform,
   env = process.env,
-  homeDir = process.env.VNN_IMPORT_HOME || os.homedir(),
+  homeDir = null,
   fsImpl = fs,
 } = {}) {
+  // Resolve o diretório base: VNN_IMPORT_HOME primeiro, depois o home do usuário.
+  // Isso permite testar com perfis sintéticos sem escrever no home real.
+  const resolvedHomeDir = homeDir ?? process.env.VNN_IMPORT_HOME ?? os.homedir();
   const sources = [];
   for (const spec of CHROMIUM_BROWSERS) {
-    sources.push(...makeChromiumSources(spec, platform, env, homeDir, fsImpl));
+    sources.push(...makeChromiumSources(spec, platform, env, resolvedHomeDir, fsImpl));
   }
-  sources.push(...makeFirefoxSources(platform, env, homeDir, fsImpl));
+  sources.push(...makeFirefoxSources(platform, env, resolvedHomeDir, fsImpl));
   return sources;
 }
 
