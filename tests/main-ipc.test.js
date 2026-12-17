@@ -23,8 +23,9 @@ process.env.VNN_USER_DATA = path.join(tempRoot, 'profile');
 process.env.VNN_DOWNLOAD_DIR = path.join(tempRoot, 'downloads');
 process.env.VNN_HIDE_WINDOW = '1';
 
-// Perfil sintético do Vivaldi para testar o importador sem tocar em dados reais.
 const importHome = path.join(tempRoot, 'import-home');
+process.env.VNN_IMPORT_HOME = importHome;
+process.env.VNN_IMPORT_PLATFORM = 'linux';
 const importProfile = path.join(importHome, '.config', 'vivaldi', 'Default');
 fs.mkdirSync(importProfile, { recursive: true });
 fs.writeFileSync(path.join(importProfile, 'Bookmarks'), JSON.stringify({
