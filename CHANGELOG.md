@@ -4,7 +4,7 @@ Todos os cambios notáveis deste projeto são documentados aqui. O formato segue
 de forma leve, [Keep a Changelog](https://keepachangelog.com/pt-br/1.1.0/) e
 versionamento semântico.
 
-## 0.1.0 — 2026-12-17
+## [0.1.0] — 2026-12-17
 
 Primeiro alpha público, código próprio sob GPL-3.0-or-later.
 
@@ -37,3 +37,5 @@ Primeiro alpha público, código próprio sob GPL-3.0-or-later.
 - O smoke Electron não pôde ser executado no host de análise restrito; a
   validação local foi feita por lint, 31 testes unitários/DOM/processo principal e verificação do
   pacote Windows.
+
+[0.1.0]: https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0

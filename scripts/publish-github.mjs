@@ -233,8 +233,11 @@ O token não é gravado no repositório. Nunca cole um token em issues, commits 
     GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
     GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
   });
-  run('git', ['push', '-u', 'origin', `HEAD:refs/heads/${branch}`], { env: pushEnv });
-  if (options.tags) run('git', ['push', 'origin', '--tags'], { env: pushEnv });
+  // O Git for Windows usa Schannel por padrão. Em sessões restritas o OpenSSL
+  // empacotado com o Git funciona onde o Schannel falha ao obter credenciais.
+  const sslArgs = process.platform === 'win32' ? ['-c', 'http.sslBackend=openssl'] : [];
+  run('git', [...sslArgs, 'push', '-u', 'origin', `HEAD:refs/heads/${branch}`], { env: pushEnv });
+  if (options.tags) run('git', [...sslArgs, 'push', 'origin', '--tags'], { env: pushEnv });
 
   if (created && repoInfo.default_branch && repoInfo.default_branch !== branch) {
     try {

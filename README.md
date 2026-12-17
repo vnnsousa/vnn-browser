@@ -13,11 +13,17 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-ff626c?style=for-the-badge" alt="Versão 0.1.0">
+  <a href="https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-ff626c?style=for-the-badge" alt="Versão 0.1.0"></a>
+  <a href="https://github.com/vnnsousa/vnn-browser"><img src="https://img.shields.io/badge/GitHub-vnnsousa%2Fvnn--browser-181717?style=for-the-badge&logo=github" alt="GitHub: vnnsousa/vnn-browser"></a>
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-52d3a2?style=for-the-badge" alt="Licença GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/status-alpha-ffb648?style=for-the-badge" alt="Status alpha">
   <img src="https://img.shields.io/badge/Electron-45-6da9ff?style=for-the-badge" alt="Electron 45">
   <img src="https://img.shields.io/badge/idioma-pt--BR-c88cff?style=for-the-badge" alt="Português do Brasil">
+</p>
+
+<p align="center">
+  <a href="https://github.com/vnnsousa/vnn-browser"><strong>Repositório oficial: github.com/vnnsousa/vnn-browser</strong></a>
+  · <a href="https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0"><strong>Release v0.1.0</strong></a>
 </p>
 
 <p align="center">
@@ -94,7 +100,9 @@ renomear ou desfazer o grupo.
 ### Executar a partir do código
 
 ```bash
-# clone este repositório e entre na pasta
+git clone https://github.com/vnnsousa/vnn-browser.git
+cd vnn-browser
+
 npm install
 npm start
 ```
@@ -135,6 +143,15 @@ executá-lo com display virtual (por exemplo, `xvfb-run`) e as permissões de
 sandbox adequadas ao runner.
 
 ## 📦 Build distribuível
+
+### Baixar uma release
+
+A release oficial **[VNN Browser v0.1.0](https://github.com/vnnsousa/vnn-browser/releases/tag/v0.1.0)**
+está publicada no GitHub com o ZIP portátil
+`VNN-Browser-v0.1.0-win32-x64.zip` e `SHA256SUMS.txt`. O SHA-256 do ZIP é
+`ed4ab2e2ab284d601d2e84baad484704f559e40198939ec19cffe56510767b0a`.
+
+### Gerar o seu build
 
 ```bash
 npm run package:win
