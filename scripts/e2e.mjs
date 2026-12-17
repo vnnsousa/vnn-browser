@@ -135,7 +135,8 @@ async function run() {
   assert(state.tabs.length === 2, 'segunda aba permanece junto da primeira');
   const articleView = await waitFor(() => getViews().find((view) => view.webContents.getURL() === articleUrl), 'WebContentsView do artigo');
   assert((await articleView.webContents.executeJavaScript("document.querySelector('#article-title').textContent")).includes('Uma página de verdade'), 'conteúdo remoto é carregado em WebContentsView isolado');
-  assert(state.history.some((entry) => entry.url === articleUrl), 'visita ao site entra no histórico local');
+  await waitFor(async () => (await getState()).history.some((entry) => entry.url === articleUrl), 'visita ao site entra no histórico local');
+  checks.push('visita ao site entra no histórico local');
 
   // 3. Bookmark star and keyboard-equivalent IPC state.
   await clickUi('#btn-bookmark');
